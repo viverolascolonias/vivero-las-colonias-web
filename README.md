@@ -23,13 +23,12 @@ ERP, generada por `scripts/sync-erp-catalog.mjs`. Ese script:
 
 - Ejecuta un único `SELECT` contra el `dev.db` del ERP con el CLI `sqlite3`.
 - Nunca escribe, modifica ni migra nada en el ERP.
-- Para "Arbustiva baja" usa la tarifa pública base ($5.000, la misma que el
-  ERP aplica automáticamente a "Cliente detalle"), porque esa subcategoría
-  no tiene un precio propio en el catálogo — su precio siempre se resuelve
-  según el cliente.
-- Para "Trepadora"/"Medio pie" usa el precio de venta cargado en el ERP; si
-  no hay uno cargado todavía, el producto se muestra como "Consultar precio"
-  en vez de inventar un número.
+- Todos los productos, rosales incluidos, usan su propio precio de venta
+  cargado en el ERP (cada variedad + forma tiene su precio individual). Si
+  un producto no tiene precio cargado, se muestra como "Consultar precio"
+  en vez de inventar un número. El carrito usa ese mismo precio.
+- Los productos listados en `SLUGS_NO_PUBLICADOS` (`lib/config.ts`) existen
+  en el ERP pero no se muestran en la web.
 - El campo `disponible` es **mock** (`true` para todos): el ERP todavía no
   tiene stock inicial real cargado para estas variedades, así que no se debe
   mostrar como si fuera stock real. Se actualizará solo cuando exista la

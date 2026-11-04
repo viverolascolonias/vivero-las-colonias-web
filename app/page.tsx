@@ -1,5 +1,6 @@
 import Hero from "@/app/components/home/Hero";
 import RosalesDestacados from "@/app/components/home/RosalesDestacados";
+import GuiasTeaser from "@/app/components/home/GuiasTeaser";
 import NuestrasPlantas from "@/app/components/home/NuestrasPlantas";
 import PaisajismoTeaser from "@/app/components/home/PaisajismoTeaser";
 import SobreNosotrosTeaser from "@/app/components/home/SobreNosotrosTeaser";
@@ -10,6 +11,7 @@ export default function HomePage() {
     <>
       <Hero />
       <RosalesDestacados />
+      <GuiasTeaser />
       <NuestrasPlantas />
       <PaisajismoTeaser />
       <SobreNosotrosTeaser />

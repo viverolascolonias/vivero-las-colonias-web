@@ -127,6 +127,16 @@ export default function TiposDeRosalesPage() {
             .
           </p>
 
+          <p>
+            Y si prefieres que te ayudemos a integrar estos tres tipos en el diseño completo del jardín
+            —qué combinación de arbustivos, trepadores y medio pie conviene según el espacio—, revisa
+            nuestro servicio de{" "}
+            <Link href="/paisajismo" className="text-[var(--color-forest)] underline">
+              paisajismo
+            </Link>
+            .
+          </p>
+
           <h2 className="pt-2 font-[var(--font-heading)] text-2xl text-[var(--color-forest-dark)]">
             Preguntas frecuentes
           </h2>

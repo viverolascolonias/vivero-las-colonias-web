@@ -17,6 +17,22 @@ export type TipoFloracion = "Botonera" | "Floribunda" | "Grandiflora";
  * cual de PrecioPorCantidad en el ERP vía `npm run sync-erp`. */
 export type EscalaPrecio = { cantidadMinima: number; precio: number };
 
+/** Ficha botánica publicada (FichaBotanica en el ERP), compartida por
+ * todas las presentaciones comerciales de una misma planta. Trae SOLO datos
+ * confirmados: lo marcado "por confirmar" en el ERP nunca llega a la web. */
+export type FichaBotanica = {
+  nombreComun: string;
+  nombreCientifico: string | null;
+  /** "Lo esencial" para el cliente: sol, riego, floración, color, tamaño... */
+  esencial: { label: string; valor: string }[];
+  /** Apartados de texto con contenido (descripción, riego, poda...). */
+  apartados: { clave: string; titulo: string; texto: string }[];
+  /** Slugs de categorías automáticas (ver data/categorias-botanicas.json). */
+  categorias: string[];
+};
+
+export type CategoriaBotanica = { slug: string; label: string; descripcion: string };
+
 export type Producto = {
   /** Mismo id que en el ERP (Producto.id) — clave para el futuro cruce de datos. */
   id: string;
@@ -49,4 +65,12 @@ export type Producto = {
   descripcion?: string;
   caracteristicas?: string[];
   cuidados?: string[];
+  /** Id de la ficha botánica en el ERP: agrupa las presentaciones de una misma planta. */
+  fichaId?: string;
+  ficha?: FichaBotanica;
+  /** Atajo a ficha.categorias, para filtrar el catálogo. */
+  categoriasBotanicas?: string[];
+  /** Total de fotos de la galería (portada incluida), solo si hay más de una.
+   * La portada es images/<carpeta>/<slug>.ext y las demás <slug>__2.ext, … */
+  fotosGaleria?: number;
 };

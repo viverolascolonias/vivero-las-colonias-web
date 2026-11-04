@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import FichaProducto from "@/app/components/producto/FichaProducto";
 import type { MigaPan } from "@/app/components/ui/Breadcrumbs";
-import { getProductoBySlug, getPlantas, CATEGORIAS_PLANTAS } from "@/lib/productos";
+import { getProductoBySlug, getPlantas, getOtrasPresentaciones, CATEGORIAS_PLANTAS } from "@/lib/productos";
 import { truncarMetaDescription } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -37,5 +37,15 @@ export default async function PlantaDetallePage({ params }: { params: Promise<{ 
     { label: producto.nombre },
   ];
 
-  return <FichaProducto producto={producto} migas={migas} />;
+  // Otras presentaciones comerciales de la misma planta (comparten ficha).
+  const otrasPresentaciones = getOtrasPresentaciones(producto);
+
+  return (
+    <FichaProducto
+      producto={producto}
+      migas={migas}
+      relacionados={otrasPresentaciones}
+      tituloRelacionados="Otras presentaciones"
+    />
+  );
 }

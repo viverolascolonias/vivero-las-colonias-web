@@ -7,6 +7,8 @@ import GaleriaProducto from "./GaleriaProducto";
 import Disponibilidad from "./Disponibilidad";
 import BotonComprar from "./BotonComprar";
 import WhatsAppButton from "@/app/components/ui/WhatsAppButton";
+import FichaBotanicaSeccion from "./FichaBotanicaSeccion";
+import { CATEGORIAS_BOTANICAS } from "@/lib/productos";
 import { formatCLP } from "@/lib/format";
 import { resolverImagenPublica } from "@/lib/images";
 import { productoJsonLd } from "@/lib/seo";
@@ -19,6 +21,17 @@ const RUTA_POR_SUBCATEGORIA: Record<string, string> = {
   "Arbustiva baja": "/rosales/arbustivos",
   Trepadora: "/rosales/trepadores",
   "Medio pie": "/rosales/medio-pie",
+};
+
+// Mismo texto que el <h1> de cada página de categoría y que la miga de pan
+// de esta misma ficha (ver LABEL_POR_SUBCATEGORIA en
+// app/rosales/[slug]/page.tsx) -- el badge mostraba antes el valor crudo de
+// subcategoría del ERP ("Arbustiva baja"), distinto al de la miga de pan
+// ("Rosales arbustivos") aunque apuntan al mismo lugar.
+const LABEL_POR_SUBCATEGORIA: Record<string, string> = {
+  "Arbustiva baja": "Rosales arbustivos",
+  Trepadora: "Rosales trepadores",
+  "Medio pie": "Rosales medio pie",
 };
 
 // Ficha botánica (floración, color, aroma): viene del ERP vía
@@ -44,14 +57,41 @@ function FichaBotanica({ producto }: { producto: Producto }) {
   );
 }
 
+// Categorías automáticas de la ficha botánica (pleno sol, bajo consumo de
+// agua...), enlazadas al catálogo filtrado. Solo plantas con ficha publicada.
+function CategoriasBotanicas({ producto }: { producto: Producto }) {
+  const categorias = CATEGORIAS_BOTANICAS.filter((c) => producto.categoriasBotanicas?.includes(c.slug));
+  if (categorias.length === 0) return null;
+  return (
+    <div className="mt-8 border-t border-[var(--color-border)] pt-6">
+      <h2 className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">Ideal para</h2>
+      <ul className="flex flex-wrap gap-2">
+        {categorias.map((c) => (
+          <li key={c.slug}>
+            <Link
+              href={`/plantas?caracteristica=${c.slug}`}
+              className="inline-block rounded-full border border-[var(--color-border)] px-3.5 py-1.5 text-xs text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-forest)] hover:text-[var(--color-forest)]"
+            >
+              {c.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function FichaProducto({
   producto,
   migas,
   relacionados = [],
+  tituloRelacionados,
 }: {
   producto: Producto;
   migas: MigaPan[];
   relacionados?: Producto[];
+  /** Título de la grilla inferior; por defecto "Otras variedades …" (rosales). */
+  tituloRelacionados?: string;
 }) {
   const carpeta = producto.categoria === "Rosal" ? "rosales" : "plantas";
   const imagenUrl = resolverImagenPublica(`images/${carpeta}/${producto.slug}`);
@@ -88,16 +128,22 @@ export default function FichaProducto({
             <Badge tone="sage">{producto.categoria}</Badge>
             {producto.subcategoria && rutaSubcategoria ? (
               <Link href={rutaSubcategoria}>
-                <Badge tone="sand">{producto.subcategoria}</Badge>
+                <Badge tone="sand">{LABEL_POR_SUBCATEGORIA[producto.subcategoria] ?? producto.subcategoria}</Badge>
               </Link>
             ) : (
-              producto.subcategoria && <Badge tone="sand">{producto.subcategoria}</Badge>
+              producto.subcategoria && (
+                <Badge tone="sand">{LABEL_POR_SUBCATEGORIA[producto.subcategoria] ?? producto.subcategoria}</Badge>
+              )
             )}
           </div>
 
           <h1 className="font-[var(--font-heading)] text-3xl md:text-4xl text-[var(--color-forest-dark)]">
             {producto.nombre}
           </h1>
+          {producto.ficha?.nombreCientifico && (
+            // Información complementaria, discreta: no es el protagonista de la ficha.
+            <p className="mt-1 text-sm italic text-[var(--color-ink-soft)]">{producto.ficha.nombreCientifico}</p>
+          )}
 
           <div className="mt-4 flex items-center gap-4">
             <span className="text-2xl text-[var(--color-ink)]">
@@ -121,6 +167,8 @@ export default function FichaProducto({
               Consultar por WhatsApp
             </WhatsAppButton>
           </div>
+
+          <CategoriasBotanicas producto={producto} />
 
           {producto.caracteristicas && producto.caracteristicas.length > 0 && (
             <div className="mt-10 border-t border-[var(--color-border)] pt-6">
@@ -179,10 +227,13 @@ export default function FichaProducto({
         </div>
       </Container>
 
+      {producto.ficha && <FichaBotanicaSeccion ficha={producto.ficha} />}
+
       {relacionados.length > 0 && (
         <Container className="mt-16 border-t border-[var(--color-border)] pt-12">
           <h2 className="mb-6 text-xl font-medium text-[var(--color-forest-dark)]">
-            Otras variedades {producto.subcategoria ? producto.subcategoria.toLowerCase() : ""}
+            {tituloRelacionados ??
+              `Otras variedades ${producto.subcategoria ? producto.subcategoria.toLowerCase() : ""}`}
           </h2>
           <GridProductos productos={relacionados} />
         </Container>

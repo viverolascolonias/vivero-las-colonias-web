@@ -34,7 +34,7 @@ export default function ProductoCard({ producto, imagen }: { producto: Producto;
           type="button"
           onClick={() => setModalAbierto(true)}
           disabled={!producto.disponible}
-          aria-label={producto.disponible ? `Agregar ${producto.nombre} al carrito` : "Sin stock"}
+          aria-label={producto.disponible ? `Agregar ${producto.nombre} al carrito` : "Agotado"}
           className={`absolute bottom-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-cream-50)] text-[var(--color-forest-dark)] shadow-md transition-colors ${
             producto.disponible ? "hover:bg-[var(--color-cream-200)]" : "cursor-not-allowed opacity-50"
           }`}
@@ -53,10 +53,13 @@ export default function ProductoCard({ producto, imagen }: { producto: Producto;
 
       <Link href={href} className="block p-5">
         <div className="mb-2 flex items-center justify-between gap-2">
-          {producto.subcategoria && <Badge tone="sage">{producto.subcategoria}</Badge>}
+          {producto.subcategoria && (
+            // En la tarjeta, "Bolsa diámetro 26 cm" se abrevia para que quepa en una línea.
+            <Badge tone="sage">{producto.subcategoria.replace(/^Bolsa diámetro /i, "Bolsa Ø ")}</Badge>
+          )}
           {!producto.disponible && (
             <Badge tone="outline" className="normal-case">
-              Sin stock
+              Agotado
             </Badge>
           )}
         </div>

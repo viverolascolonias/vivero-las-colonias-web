@@ -1,6 +1,7 @@
 import productosData from "@/data/productos.json";
-import type { Producto, SubcategoriaRosal } from "@/lib/types";
-import { SLUGS_AGOTADOS } from "@/lib/config";
+import categoriasBotanicasData from "@/data/categorias-botanicas.json";
+import type { CategoriaBotanica, Producto, SubcategoriaRosal } from "@/lib/types";
+import { SLUGS_AGOTADOS, SLUGS_NO_PUBLICADOS } from "@/lib/config";
 
 // Capa de datos del catálogo. HOY lee data/productos.json (una fotografía
 // de solo lectura del ERP, generada por scripts/sync-erp-catalog.mjs).
@@ -8,7 +9,9 @@ import { SLUGS_AGOTADOS } from "@/lib/config";
 // implementación (fetch en vez de import) — ningún componente ni página
 // que consuma getProductos()/getProductoBySlug() necesita modificarse.
 
-const PRODUCTOS = productosData as Producto[];
+// Los productos marcados como no publicados (SLUGS_NO_PUBLICADOS) se
+// excluyen acá, en la fuente, así no aparecen en ninguna página.
+const PRODUCTOS = (productosData as Producto[]).filter((p) => !SLUGS_NO_PUBLICADOS.includes(p.slug));
 
 export const SUBCATEGORIAS_ROSAL: SubcategoriaRosal[] = ["Arbustiva baja", "Trepadora", "Medio pie"];
 
@@ -116,4 +119,30 @@ export function getRosalesDestacados(cantidad = 4): Producto[] {
 
 export function getPlantas(categoria?: Exclude<Producto["categoria"], "Rosal">): Producto[] {
   return getProductos().filter((p) => p.categoria !== "Rosal" && (!categoria || p.categoria === categoria));
+}
+
+// ---------------------------------------------------------------------
+// Categorías botánicas automáticas (pleno sol, bajo consumo de agua...)
+// Se calculan en el ERP a partir de la ficha técnica y llegan ya resueltas
+// en cada producto (categoriasBotanicas). Acá solo se filtra: una planta
+// puede estar en varias categorías sin duplicarse.
+// ---------------------------------------------------------------------
+export const CATEGORIAS_BOTANICAS = categoriasBotanicasData as CategoriaBotanica[];
+
+export function getCategoriaBotanica(slug: string | undefined): CategoriaBotanica | undefined {
+  return slug ? CATEGORIAS_BOTANICAS.find((c) => c.slug === slug) : undefined;
+}
+
+/** Categorías botánicas que tienen al menos una planta (para no mostrar filtros vacíos). */
+export function getCategoriasBotanicasConPlantas(plantas: Producto[]): (CategoriaBotanica & { cantidad: number })[] {
+  return CATEGORIAS_BOTANICAS.map((c) => ({
+    ...c,
+    cantidad: plantas.filter((p) => p.categoriasBotanicas?.includes(c.slug)).length,
+  })).filter((c) => c.cantidad > 0);
+}
+
+/** Otras presentaciones comerciales de la misma planta (misma ficha botánica). */
+export function getOtrasPresentaciones(producto: Producto): Producto[] {
+  if (!producto.fichaId) return [];
+  return getProductos().filter((p) => p.fichaId === producto.fichaId && p.id !== producto.id);
 }

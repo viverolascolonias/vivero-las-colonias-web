@@ -1,0 +1,57 @@
+[
+  {
+    "slug": "pleno-sol",
+    "label": "Pleno sol",
+    "descripcion": "Plantas que necesitan sol directo la mayor parte del día."
+  },
+  {
+    "slug": "semisombra",
+    "label": "Semisombra",
+    "descripcion": "Plantas para lugares con sol parcial o luz filtrada."
+  },
+  {
+    "slug": "sombra",
+    "label": "Sombra",
+    "descripcion": "Plantas que se desarrollan bien sin sol directo."
+  },
+  {
+    "slug": "bajo-consumo-agua",
+    "label": "Bajo consumo de agua",
+    "descripcion": "Plantas de riego bajo, ideales para jardines eficientes."
+  },
+  {
+    "slug": "resistentes-frio",
+    "label": "Resistentes al frío",
+    "descripcion": "Plantas que toleran heladas de −5 °C o menos."
+  },
+  {
+    "slug": "floracion-prolongada",
+    "label": "Floración prolongada",
+    "descripcion": "Plantas que florecen 4 meses o más al año."
+  },
+  {
+    "slug": "borduras",
+    "label": "Para borduras",
+    "descripcion": "Plantas para delinear senderos, canteros y bordes."
+  },
+  {
+    "slug": "macizos",
+    "label": "Para macizos",
+    "descripcion": "Plantas para formar grupos y manchas de color."
+  },
+  {
+    "slug": "cercos-vivos",
+    "label": "Para cercos vivos",
+    "descripcion": "Plantas para setos, divisiones y cierres verdes."
+  },
+  {
+    "slug": "maceteros",
+    "label": "Para maceteros",
+    "descripcion": "Plantas que se adaptan bien a macetas y jardineras."
+  },
+  {
+    "slug": "bajo-mantenimiento",
+    "label": "Bajo mantenimiento",
+    "descripcion": "Plantas agradecidas, que piden pocos cuidados."
+  }
+]

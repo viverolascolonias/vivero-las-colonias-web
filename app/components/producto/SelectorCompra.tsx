@@ -4,6 +4,7 @@ import { Button } from "@/app/components/ui/Button";
 import { formatCLP } from "@/lib/format";
 import { useCompraRapida } from "./useCompraRapida";
 import type { Producto } from "@/lib/types";
+import { AvisoDisponibilidad } from "./Disponibilidad";
 
 // Selector de cantidad + agregar al carrito para la ficha de producto. La
 // lógica de compra vive en useCompraRapida, compartida con el modal de
@@ -15,7 +16,7 @@ export default function SelectorCompra({ producto }: { producto: Producto }) {
   if (!producto.disponible) {
     return (
       <Button variant="secondary" disabled className="w-full opacity-60 cursor-not-allowed">
-        Sin stock por ahora
+        Agotado
       </Button>
     );
   }
@@ -62,6 +63,7 @@ export default function SelectorCompra({ producto }: { producto: Producto }) {
           Quedan {stockMaximo} disponible{stockMaximo === 1 ? "" : "s"}.
         </p>
       )}
+      <AvisoDisponibilidad className="mt-2" />
     </div>
   );
 }

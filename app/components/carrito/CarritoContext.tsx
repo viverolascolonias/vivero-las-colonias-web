@@ -8,6 +8,18 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { LIMITAR_POR_STOCK } from "@/lib/config";
 import { resolverPrecioUnitario } from "@/lib/precios";
+import { getProductos } from "@/lib/productos";
+
+/** Precio vigente de cada producto según el catálogo publicado. Se usa al
+ * leer un carrito guardado en el navegador, para que un ítem agregado
+ * antes de un cambio de precios se muestre y se cobre al precio actual. */
+const PRECIO_VIGENTE = new Map(getProductos().map((p) => [p.id, p.precio] as const));
+
+/** Productos que hoy se pueden solicitar: publicados y no marcados como
+ * agotados. Un ítem guardado en el navegador que ya no cumple esto (se
+ * agotó o se despublicó) se quita del carrito al cargarlo, para que nunca
+ * llegue en un pedido como si estuviera disponible. */
+const SOLICITABLES = new Set(getProductos().filter((p) => p.disponible).map((p) => p.id));
 
 /** Mientras LIMITAR_POR_STOCK esté apagado, ningún producto activo del
  * catálogo queda bloqueado por su stock real (todavía no cargado en el
@@ -50,7 +62,12 @@ export function CarritoProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const guardado = window.localStorage.getItem(STORAGE_KEY);
-      if (guardado) setItems(JSON.parse(guardado));
+      if (guardado) {
+        const guardados = JSON.parse(guardado) as ItemCarrito[];
+        setItems(
+          guardados.filter((i) => SOLICITABLES.has(i.productoId)).map((i) => (PRECIO_VIGENTE.has(i.productoId) ? { ...i, precio: PRECIO_VIGENTE.get(i.productoId)! } : i))
+        );
+      }
     } catch {
       // localStorage no disponible o corrupto: seguimos con carrito vacío.
     }
@@ -63,6 +80,7 @@ export function CarritoProvider({ children }: { children: React.ReactNode }) {
   }, [items, hidratado]);
 
   function agregarItem(item: Omit<ItemCarrito, "cantidad">, cantidad = 1) {
+    if (!SOLICITABLES.has(item.productoId)) return;
     setItems((prev) => {
       const existe = prev.find((i) => i.productoId === item.productoId);
       if (existe) {

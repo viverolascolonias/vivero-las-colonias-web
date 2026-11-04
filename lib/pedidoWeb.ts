@@ -62,6 +62,11 @@ export function generarReferenciaPedido(): string {
   return `VL-${fecha}-${hora}-${sufijo}`;
 }
 
+const FORMAS_ROSAL = ["Arbustiva baja", "Trepadora", "Medio pie"];
+function esRosal(item: ItemCarrito): boolean {
+  return FORMAS_ROSAL.includes(item.subcategoria ?? "");
+}
+
 function lineaPrecio(item: ItemCarrito): string {
   const { precio, tramo } = resolverPrecioUnitario(item, item.cantidad);
   if (precio == null) return `${item.cantidad} x A confirmar`;
@@ -84,7 +89,7 @@ export function construirMensajeWhatsApp(
   const hayPreciosPorConfirmar = items.some((i) => resolverPrecioUnitario(i, i.cantidad).precio == null);
 
   const lineasProductos = items
-    .map((i) => `🌹 ${i.nombre}${i.subcategoria ? ` (${i.subcategoria})` : ""} — ${lineaPrecio(i)}`)
+    .map((i) => `${esRosal(i) ? "🌹" : "🌿"} ${i.nombre}${i.subcategoria ? ` (${i.subcategoria})` : ""} — ${lineaPrecio(i)}`)
     .join("\n");
 
   const lineasEntrega = [`Tipo: ${LABEL_TIPO_ENTREGA[datos.tipoEntrega]}`];

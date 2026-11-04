@@ -3,37 +3,50 @@ import { getProductos } from "@/lib/productos";
 import { GUIAS } from "@/lib/guias";
 import { SITE_URL } from "@/lib/seo";
 
-// Se regenera en cada build/request (force-dynamic más abajo) a partir del
-// catálogo real -- nunca hay que actualizar este archivo a mano cuando se
-// agrega o retira una variedad.
+// Se regenera en cada build/request (force-dynamic más abajo), pero el
+// `lastModified` de cada URL YA NO usa la hora de la visita -- eso hacía que
+// cambiara en cada rastreo de Google sin que el contenido cambiara
+// realmente, y Google puede aprender a ignorar la señal si detecta que
+// "siempre cambia". Cada fecha de abajo es real (día en que se modificó el
+// contenido de esa ruta o se sincronizó el catálogo) y hay que actualizarla
+// a mano la próxima vez que se edite esa página o se corra `sync-erp` con
+// cambios reales -- mismo criterio que SLUGS_AGOTADOS en lib/config.ts.
 export const dynamic = "force-dynamic";
 
-const PAGINAS_ESTATICAS: { ruta: string; prioridad: number; frecuencia: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
-  { ruta: "", prioridad: 1, frecuencia: "weekly" },
-  { ruta: "/rosales", prioridad: 0.9, frecuencia: "weekly" },
-  { ruta: "/rosales/arbustivos", prioridad: 0.8, frecuencia: "weekly" },
-  { ruta: "/rosales/trepadores", prioridad: 0.8, frecuencia: "weekly" },
-  { ruta: "/rosales/medio-pie", prioridad: 0.8, frecuencia: "weekly" },
-  { ruta: "/plantas", prioridad: 0.7, frecuencia: "weekly" },
-  { ruta: "/guias", prioridad: 0.6, frecuencia: "monthly" },
-  { ruta: "/paisajismo", prioridad: 0.6, frecuencia: "monthly" },
-  { ruta: "/nosotros", prioridad: 0.5, frecuencia: "monthly" },
-  { ruta: "/contacto", prioridad: 0.5, frecuencia: "monthly" },
+// Última sincronización real del catálogo desde el ERP (`npm run sync-erp`)
+// -- no hay fecha por producto individual en data/productos.json, así que
+// se usa esta fecha única para las 48 fichas de rosal.
+const ULTIMA_SINCRONIZACION_CATALOGO = new Date("2026-08-22");
+
+const PAGINAS_ESTATICAS: {
+  ruta: string;
+  prioridad: number;
+  frecuencia: MetadataRoute.Sitemap[number]["changeFrequency"];
+  lastmod: Date;
+}[] = [
+  { ruta: "", prioridad: 1, frecuencia: "weekly", lastmod: new Date("2026-08-29") },
+  { ruta: "/rosales", prioridad: 0.9, frecuencia: "weekly", lastmod: new Date("2026-08-28") },
+  { ruta: "/rosales/arbustivos", prioridad: 0.8, frecuencia: "weekly", lastmod: new Date("2026-08-28") },
+  { ruta: "/rosales/trepadores", prioridad: 0.8, frecuencia: "weekly", lastmod: new Date("2026-08-28") },
+  { ruta: "/rosales/medio-pie", prioridad: 0.8, frecuencia: "weekly", lastmod: new Date("2026-08-28") },
+  { ruta: "/plantas", prioridad: 0.7, frecuencia: "weekly", lastmod: new Date("2026-08-28") },
+  { ruta: "/guias", prioridad: 0.6, frecuencia: "monthly", lastmod: new Date("2026-08-28") },
+  { ruta: "/paisajismo", prioridad: 0.6, frecuencia: "monthly", lastmod: new Date("2026-08-28") },
+  { ruta: "/nosotros", prioridad: 0.5, frecuencia: "monthly", lastmod: new Date("2026-08-28") },
+  { ruta: "/contacto", prioridad: 0.5, frecuencia: "monthly", lastmod: new Date("2026-08-28") },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const ahora = new Date();
-
   const estaticas: MetadataRoute.Sitemap = PAGINAS_ESTATICAS.map((p) => ({
     url: `${SITE_URL}${p.ruta}`,
-    lastModified: ahora,
+    lastModified: p.lastmod,
     changeFrequency: p.frecuencia,
     priority: p.prioridad,
   }));
 
   const productos: MetadataRoute.Sitemap = getProductos().map((p) => ({
     url: `${SITE_URL}/${p.categoria === "Rosal" ? "rosales" : "plantas"}/${p.slug}`,
-    lastModified: ahora,
+    lastModified: ULTIMA_SINCRONIZACION_CATALOGO,
     changeFrequency: "weekly",
     priority: p.categoria === "Rosal" ? 0.7 : 0.5,
   }));

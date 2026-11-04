@@ -17,6 +17,20 @@
 export const LIMITAR_POR_STOCK = false;
 
 /**
+ * Modalidad "Sujeto a confirmación": mientras el inventario físico no esté
+ * cargado en el ERP, ningún producto se muestra como "Disponible" a secas.
+ * Los productos que se pueden solicitar dicen "Sujeto a confirmación" y el
+ * catálogo, la ficha y el carrito muestran AVISO_DISPONIBILIDAD. Es
+ * independiente del stock numérico (no se inventa ninguna cantidad). Los
+ * productos de SLUGS_AGOTADOS siguen como "Agotado" y no se pueden pedir.
+ *
+ * Cuando el stock real esté cargado, pasar a `false` (y LIMITAR_POR_STOCK a
+ * `true`) vuelve a mostrar "Disponible".
+ */
+export const DISPONIBILIDAD_SUJETA_A_CONFIRMACION = true;
+export const AVISO_DISPONIBILIDAD = "Disponibilidad sujeta a confirmación por WhatsApp";
+
+/**
  * Variedades marcadas manualmente como agotadas, independiente del stock
  * real del ERP (que hoy no está cargado del todo -- ver LIMITAR_POR_STOCK
  * arriba). Se aplica en lib/productos.ts, así que sobrevive a la próxima
@@ -30,4 +44,20 @@ export const SLUGS_AGOTADOS: string[] = [
   "payaso-arbustiva-baja",
   "diva-de-divas-arbustiva-baja",
   "fire-arbustiva-baja",
+  // Agotados desde el 21-10-2026:
+  "big-purple-arbustiva-baja",
+  "choking-blue-arbustiva-baja",
+  "corazon-purpura-arbustiva-baja",
+];
+
+/**
+ * Productos que existen en el ERP pero NO se publican en la web (no
+ * aparecen en catálogo, ficha, sitemap ni carrito). Se aplica en
+ * lib/productos.ts, así que sobrevive a cada `npm run sync-erp`.
+ *
+ * Usa el `slug` del producto. Para publicar uno, sacarlo de esta lista.
+ */
+export const SLUGS_NO_PUBLICADOS: string[] = [
+  "freedom-trepadora",
+  "iceberg-trepadora",
 ];

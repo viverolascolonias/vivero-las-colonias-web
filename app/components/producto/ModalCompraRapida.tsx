@@ -6,6 +6,7 @@ import { formatCLP } from "@/lib/format";
 import FotoProducto from "@/app/components/producto/FotoProducto";
 import { useCompraRapida } from "./useCompraRapida";
 import type { Producto } from "@/lib/types";
+import { AvisoDisponibilidad } from "./Disponibilidad";
 
 // Panel de compra rápida: se abre desde la tarjeta del catálogo para elegir
 // cantidad y agregar al carrito sin tener que abrir la ficha del producto.
@@ -134,10 +135,11 @@ export default function ModalCompraRapida({
             >
               {agregado ? "Agregado ✓" : "Agregar al carrito"}
             </button>
+            <AvisoDisponibilidad className="mt-3 text-center" />
           </>
         ) : (
           <p className="mt-5 rounded-full border border-[var(--color-border)] py-3 text-center text-sm text-[var(--color-ink-soft)]">
-            Sin stock por ahora
+            Agotado
           </p>
         )}
       </div>

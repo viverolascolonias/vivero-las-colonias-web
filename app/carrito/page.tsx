@@ -5,6 +5,7 @@ import Container from "@/app/components/ui/Container";
 import { Button, LinkButton } from "@/app/components/ui/Button";
 import { useCarrito } from "@/app/components/carrito/CarritoContext";
 import DatosClienteForm from "@/app/components/carrito/DatosClienteForm";
+import { AvisoDisponibilidad } from "@/app/components/producto/Disponibilidad";
 import { formatCLP } from "@/lib/format";
 import { LIMITAR_POR_STOCK } from "@/lib/config";
 import { resolverPrecioUnitario } from "@/lib/precios";
@@ -155,6 +156,7 @@ export default function CarritoPage() {
                 No hay pago en línea. Completas tus datos de entrega y te contactamos por WhatsApp para
                 confirmar tu pedido.
               </p>
+              <AvisoDisponibilidad className="text-center" />
             </div>
           </>
         )}
