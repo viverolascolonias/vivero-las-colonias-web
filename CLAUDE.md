@@ -83,8 +83,11 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
   sitemap; su URL responde 301 (`lib/redirecciones.ts`: ruta elegida en el
   ERP → misma variedad en otra forma → categoría).
 - Sin clasificar: Activo = Disponible; Inactivo = no se publica (404).
-- Las listas manuales `SLUGS_AGOTADOS` / `SLUGS_NO_PUBLICADOS` de lib/config.ts
-  siguen aplicándose además del ERP (propuesto: migrarlas al ERP).
+- Oculto: fuera de la web temporalmente (404, sin redirección).
+- UNA sola fuente: con catálogo del ERP manda solo el ERP. Las listas manuales
+  `SLUGS_AGOTADOS` / `SLUGS_NO_PUBLICADOS` de lib/config.ts se trasladaron al
+  ERP (30-11-2026) y solo se aplican al catálogo incluido de respaldo.
+- El dueño administra todo desde el ERP → "Catálogo web" (no requiere código).
 
 ## Carrito y pedido por WhatsApp
 
@@ -110,10 +113,20 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
   cuando ENTORNO≠"produccion". robots.txt de pruebas PERMITE rastrear (si se
   bloqueara, Google no vería el noindex y podría indexar la URL enlazada).
 
+## Registros técnicos
+
+- `scripts/nube/registro-tecnico.js` (copiado como `__registro.js`): web
+  registra solo errores, 5xx, lentas y arranques en frío, con ruta normalizada
+  y texto saneado (sin datos privados). Workers Logs, `invocation_logs: false`.
+
 ## Migración de dominio
 
 - Plan completo (DNS en Vercel DNS → zona Cloudflare Free, correo, TLS, SEO,
   reversión): `docs/MIGRACION-DOMINIO.md`. NO autorizada todavía.
+- `publicar-pruebas.mjs --produccion --solo-preparar` genera el Worker
+  `vivero-web` (publicar exige AUTORIZADO_PRODUCCION=1 y KV_PRODUCCION).
+- `scripts/nube/verificar-antes-de-migrar.mjs <url>`: bloquea si alguna URL
+  del sitemap actual daría 404/5xx o si hay noindex en producción.
 
 ## Portadas y pendientes
 
