@@ -119,6 +119,32 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
   registra solo errores, 5xx, lentas y arranques en frío, con ruta normalizada
   y texto saneado (sin datos privados). Workers Logs, `invocation_logs: false`.
 
+## Web definitiva en workers.dev (paso 2, autorizado 30-11-2026)
+
+- Worker `vivero-web` → https://vivero-web.viverolascolonias.workers.dev,
+  ENTORNO=produccion, KV 423e96f412e64eea9f83c6975b884e1e, binding `ERP` →
+  `vivero-erp` (ERP de producción). robots/sitemap de producción y HSTS, pero
+  noindex mientras se sirva en *.workers.dev (se quita solo en el dominio propio).
+- Publicar: `AUTORIZADO_PRODUCCION=1 KV_PRODUCCION=<id> node
+  scripts/nube/publicar-pruebas.mjs --produccion` (compilar antes con
+  `npm run build:vinext`: el script NO compila).
+- Verificado 30-11-2026: 86/86 URLs del sitemap oficial responden 200; 55
+  idénticas y 31 difieren solo por «Agotado» (estados aprobados); +1 URL
+  (/rosales/freedom-trepadora, Agotado). 0 imágenes ni enlaces rotos.
+- Dominio y DNS: NO autorizados todavía.
+
+## Pedidos web «Por revisar»
+
+- `app/api/pedidos-web/route.ts`: copia del pedido (sendBeacon desde el
+  carrito) → ERP por service binding (`https://interno/api/pedidos-web/recibir`).
+  Solo con `PEDIDOS_WEB=1` (hoy solo pruebas). WhatsApp se mantiene siempre.
+
+## Cupo D1 compartido
+
+- 100.000 filas escritas/día para toda la cuenta (pruebas + producción). Las
+  pruebas pesadas del ERP lo agotaron el 30-11-2026: ver docs/NUBE.md del ERP y
+  `scripts/nube/consumo-d1.mjs` antes de pruebas que escriban mucho.
+
 ## Migración de dominio
 
 - Plan completo (DNS en Vercel DNS → zona Cloudflare Free, correo, TLS, SEO,

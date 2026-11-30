@@ -54,6 +54,7 @@ function seo(h) {
 }
 const whatsapp = (h) => [...new Set(h.match(/https:\/\/wa\.me\/[^"\s<]+/g) ?? [])].sort();
 
+
 const bloqueos = [];
 const avisos = [];
 
@@ -62,8 +63,11 @@ const robots = await traer(`${C}/robots.txt`);
 if (!/Sitemap:/i.test(robots.texto)) bloqueos.push("robots.txt sin Sitemap (¿ENTORNO=produccion?)");
 if (/Disallow:\s*\/\s*$/m.test(robots.texto)) bloqueos.push("robots.txt bloquea todo el sitio");
 const inicio = await traer(`${C}/`);
-if (/noindex/i.test(inicio.cabeceras.get("x-robots-tag") ?? "")) bloqueos.push("X-Robots-Tag noindex en la portada");
-if (/<meta name="robots" content="[^"]*noindex/i.test(inicio.texto)) bloqueos.push("meta robots noindex en la portada");
+// En *.workers.dev el noindex es intencional (no competir con la web oficial);
+// en el dominio propio sería un bloqueo.
+const enWorkersDev = new URL(C).hostname.endsWith(".workers.dev");
+const conNoindex = /noindex/i.test(inicio.cabeceras.get("x-robots-tag") ?? "") || /<meta name="robots" content="[^"]*noindex/i.test(inicio.texto);
+if (conNoindex) (enWorkersDev ? avisos : bloqueos).push(enWorkersDev ? "noindex en workers.dev (esperado: se quita solo al servir en viverolascolonias.cl)" : "noindex en la portada");
 if (!C.startsWith("https://")) bloqueos.push("la URL candidata no usa HTTPS");
 
 // 2. URL por URL del sitemap actual

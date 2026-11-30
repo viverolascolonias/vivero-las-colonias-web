@@ -40,7 +40,7 @@ const CONFIG = PRODUCCION
     }
   : {
       nombre: "vivero-web-prueba",
-      vars: { ENTORNO: "pruebas", CATALOGO_URL: "https://vivero-erp-prueba.viverolascolonias.workers.dev" },
+      vars: { ENTORNO: "pruebas", CATALOGO_URL: "https://vivero-erp-prueba.viverolascolonias.workers.dev", PEDIDOS_WEB: "1" },
       kv: "391a96db53354ff4b4eba3a677b1e4e4",
       erp: "vivero-erp-prueba",
     };

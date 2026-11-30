@@ -59,6 +59,19 @@ export default function CarritoPage() {
     }
     const ref = generarReferenciaPedido();
     const mensaje = construirMensajeWhatsApp(items, datos, ref);
+    // Copia para la bandeja «Por revisar» del vivero (no bloquea: si falla, el
+    // pedido igual va por WhatsApp). sendBeacon sobrevive al cambio de página.
+    try {
+      const copia = JSON.stringify({
+        referencia: `#${ref}`,
+        cliente: datos,
+        items: items.map((i) => ({ productoId: i.productoId, cantidad: i.cantidad })),
+        mensaje,
+      });
+      navigator.sendBeacon?.("/api/pedidos-web", new Blob([copia], { type: "application/json" }));
+    } catch {
+      // sin copia: el vivero recibe el pedido igual por WhatsApp
+    }
     // Tras una espera, Safari (iPhone) bloquea ventanas nuevas: se abre en la misma pestaña.
     if (esperado) window.location.href = linkWhatsApp(mensaje);
     else abrirWhatsApp(mensaje);

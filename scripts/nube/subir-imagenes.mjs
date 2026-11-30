@@ -6,7 +6,8 @@
 // Uso: NODE_USE_ENV_PROXY=1 CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... node scripts/nube/subir-imagenes.mjs
 import { readFileSync } from "node:fs";
 
-const KV = "391a96db53354ff4b4eba3a677b1e4e4";
+// KV de destino: pruebas por defecto; producción con KV_ID=<id>.
+const KV = process.env.KV_ID || "391a96db53354ff4b4eba3a677b1e4e4";
 const API = `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/storage/kv/namespaces/${KV}`;
 const H = { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` };
 const TIPOS = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };

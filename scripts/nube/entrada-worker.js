@@ -173,8 +173,12 @@ function seguridadProduccion(r) {
   return res;
 }
 
-function noIndexar(r, env) {
-  if (env.ENTORNO === "produccion") return seguridadProduccion(r);
+// Indexable SOLO en producción y en el dominio propio: la versión definitiva
+// en *.workers.dev (antes del cambio de dominio) no debe competir en Google
+// con la web oficial.
+function noIndexar(r, env, url) {
+  if (env.ENTORNO === "produccion" && !url.hostname.endsWith(".workers.dev")) return seguridadProduccion(r);
+  if (env.ENTORNO === "produccion") r = seguridadProduccion(r);
   const res = new Response(r.body, r);
   res.headers.set("X-Robots-Tag", NO_INDEXAR);
   if (!/^text\/html/.test(res.headers.get("content-type") ?? "")) return res;
@@ -202,7 +206,7 @@ const manejar = conRegistro(
     if (req.method === "GET" || req.method === "HEAD") r = servir(ruta);
     if (!r && req.method === "GET" && ruta === "/_next/image") r = await optimizarImagen(req, env, ctx);
     if (!r) [r] = await pagina(req, env, ctx, ruta);
-    return noIndexar(r, env);
+    return noIndexar(r, env, u);
   },
   { servicio: "web" }
 );
