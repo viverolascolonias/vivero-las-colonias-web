@@ -389,6 +389,8 @@ export async function cargarCatalogo(): Promise<Catalogo> {
 // (Deploy Hook de Workers Builds, secreto DEPLOY_HOOK_URL). Máximo una
 // solicitud por cada conjunto de fotos distinto y no más de una cada 15 min.
 const CLAVE_RECONSTRUCCION = "fotos/reconstruccion-pedida";
+const MAX_RECONSTRUCCIONES_DIA = 4;
+const MAX_RECONSTRUCCIONES_MES = 40;
 const INCLUIDAS = new Set(fotosEstaticas as string[]);
 export async function pedirReconstruccionSiFaltanFotos(c: Catalogo): Promise<string> {
   const { DEPLOY_HOOK_URL: hook, ARCHIVOS: kv } = entorno();
@@ -396,10 +398,19 @@ export async function pedirReconstruccionSiFaltanFotos(c: Catalogo): Promise<str
   const faltan = Object.entries(c.imagenes).map(([r, i]) => `${r}@${i.version}`).filter((x) => !INCLUIDAS.has(x));
   if (!faltan.length) return "al día";
   const huella = faltan.sort().join("|");
-  const previa = (await kv.get(CLAVE_RECONSTRUCCION, "json")) as { huella: string; en: number } | null;
+  const previa = (await kv.get(CLAVE_RECONSTRUCCION, "json")) as { huella: string; en: number; mes?: string; enMes?: number; dia?: string; enDia?: number } | null;
   if (previa && (previa.huella === huella || Date.now() - previa.en < 15 * 60_000)) return `ya pedida (${faltan.length} fotos)`;
+  // Tope de minutos de compilación (plan gratuito: 3.000/mes; ~6 min por
+  // compilación): máximo 4 al día y 40 al mes (~240 min, 8 % del cupo). Si se
+  // alcanza, NO pasa nada malo: el Worker sigue sirviendo las fotos nuevas
+  // (/_img al vuelo) y se publican como estáticas en la próxima compilación.
+  const hoy = new Date().toISOString().slice(0, 10);
+  const mes = hoy.slice(0, 7);
+  const enMes = previa?.mes === mes ? (previa.enMes ?? 0) : 0;
+  const enDia = previa?.dia === hoy ? (previa.enDia ?? 0) : 0;
+  if (enDia >= MAX_RECONSTRUCCIONES_DIA || enMes >= MAX_RECONSTRUCCIONES_MES) return `tope alcanzado (${enDia} hoy, ${enMes} este mes): fotos servidas por el Worker`;
   const r = await fetch(hook, { method: "POST", signal: AbortSignal.timeout(10000) }).catch(() => null);
-  if (!r?.ok) return `fallo al pedir (${r?.status ?? "sin respuesta"})`;
-  await kv.put(CLAVE_RECONSTRUCCION, JSON.stringify({ huella, en: Date.now() }));
-  return `pedida (${faltan.length} fotos)`;
+  if (!r?.ok) return `fallo al pedir (${r?.status ?? "sin respuesta"}): fotos servidas por el Worker`;
+  await kv.put(CLAVE_RECONSTRUCCION, JSON.stringify({ huella, en: Date.now(), mes, enMes: enMes + 1, dia: hoy, enDia: enDia + 1 }));
+  return `pedida (${faltan.length} fotos; ${enDia + 1} hoy, ${enMes + 1} este mes)`;
 }
