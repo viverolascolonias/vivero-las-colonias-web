@@ -30,9 +30,10 @@ import { env } from "cloudflare:workers";
 import productosIncluidos from "@/data/productos.json";
 import categoriasIncluidas from "@/data/categorias-botanicas.json";
 import type { CategoriaBotanica, Producto } from "@/lib/types";
+import fotosEstaticas from "@/lib/fotos-estaticas.json";
 import { establecerPreciosMayoristas, PRECIOS_MAYORISTAS_POR_DEFECTO, type PreciosMayoristas } from "@/lib/precios";
 
-type Entorno = { ARCHIVOS?: KVNamespace; CATALOGO_URL?: string; ENTORNO?: string; ERP?: Fetcher };
+type Entorno = { ARCHIVOS?: KVNamespace; CATALOGO_URL?: string; ENTORNO?: string; ERP?: Fetcher; DEPLOY_HOOK_URL?: string };
 const entorno = () => env as unknown as Entorno;
 
 /** Pide una ruta pública al ERP. En Cloudflare un Worker no puede llamar por
@@ -378,3 +379,27 @@ export async function cargarCatalogo(): Promise<Catalogo> {
   cargar: async () => (await cargarCatalogo()).version,
   version: () => actual.version,
 };
+
+
+// --- Reconstrucción automática por fotos nuevas --------------------------------
+// Las fotos optimizadas se publican como archivos estáticos al compilar
+// (scripts/nube/generar-fotos.mjs → lib/fotos-estaticas.json). Si el dueño
+// cambia o agrega una foto/portada en el ERP, esa foto la sirve el Worker
+// (nunca falta) y la tarea programada pide UNA reconstrucción a Cloudflare
+// (Deploy Hook de Workers Builds, secreto DEPLOY_HOOK_URL). Máximo una
+// solicitud por cada conjunto de fotos distinto y no más de una cada 15 min.
+const CLAVE_RECONSTRUCCION = "fotos/reconstruccion-pedida";
+const INCLUIDAS = new Set(fotosEstaticas as string[]);
+export async function pedirReconstruccionSiFaltanFotos(c: Catalogo): Promise<string> {
+  const { DEPLOY_HOOK_URL: hook, ARCHIVOS: kv } = entorno();
+  if (!hook || !kv || c.origen === "incluido") return "no aplica";
+  const faltan = Object.entries(c.imagenes).map(([r, i]) => `${r}@${i.version}`).filter((x) => !INCLUIDAS.has(x));
+  if (!faltan.length) return "al día";
+  const huella = faltan.sort().join("|");
+  const previa = (await kv.get(CLAVE_RECONSTRUCCION, "json")) as { huella: string; en: number } | null;
+  if (previa && (previa.huella === huella || Date.now() - previa.en < 15 * 60_000)) return `ya pedida (${faltan.length} fotos)`;
+  const r = await fetch(hook, { method: "POST", signal: AbortSignal.timeout(10000) }).catch(() => null);
+  if (!r?.ok) return `fallo al pedir (${r?.status ?? "sin respuesta"})`;
+  await kv.put(CLAVE_RECONSTRUCCION, JSON.stringify({ huella, en: Date.now() }));
+  return `pedida (${faltan.length} fotos)`;
+}

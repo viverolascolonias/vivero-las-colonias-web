@@ -1,4 +1,4 @@
-import { cargarCatalogo, copiarFotosPendientes, estadoSincronizacion, sincronizarConErp } from "@/lib/catalogo";
+import { cargarCatalogo, copiarFotosPendientes, estadoSincronizacion, pedirReconstruccionSiFaltanFotos, sincronizarConErp } from "@/lib/catalogo";
 
 // Diagnóstico público y sin datos privados: de dónde viene el catálogo que
 // muestra la web ("erp" = copia al día del ERP, "copia-kv" = el ERP falló en
@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   const sync = interna ? await sincronizarConErp().catch((e) => ({ resultado: "error", detalle: String(e) })) : null;
   const c = await cargarCatalogo();
   const fotosPendientes = interna ? await copiarFotosPendientes(c).catch(() => -1) : null;
+  const reconstruccion = interna ? await pedirReconstruccionSiFaltanFotos(c).catch(() => "error") : null;
   const { estado, pendiente } = await estadoSincronizacion();
   return Response.json(
     {
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
       fotos: Object.keys(c.imagenes).length,
       ultimaSincronizacion: estado,
       cambioMasivoPendiente: pendiente ? { motivo: pendiente.motivo, confirmaciones: pendiente.vistas, desde: pendiente.desde } : null,
-      ...(interna ? { sync, fotosPendientes } : {}),
+      ...(interna ? { sync, fotosPendientes, reconstruccion } : {}),
     },
     { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } }
   );

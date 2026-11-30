@@ -13,6 +13,7 @@
 import app from "./index.js";
 import activos from "./__activos.js";
 import { conRegistro, instalarSaneado } from "./__registro.js";
+import { leerRutaImagenEstatica } from "./__ruta_imagen.js";
 
 instalarSaneado();
 
@@ -31,7 +32,13 @@ function servir(ruta) {
   });
 }
 // Sustituto del binding ASSETS (archivos de public/).
-const ASSETS = { fetch: async (req) => servir(new URL(typeof req === "string" ? req : req.url).pathname) ?? new Response("No encontrado", { status: 404 }) };
+// Con Static Assets (--estaticos) los archivos no están incluidos: se piden al
+// binding ESTATICOS (sin costo de solicitudes).
+const ASSETS = {
+  fetch: async (req) =>
+    servir(new URL(typeof req === "string" ? req : req.url).pathname) ??
+    (globalThis.__vlcEstaticos ? await globalThis.__vlcEstaticos.fetch(req) : new Response("No encontrado", { status: 404 })),
+};
 globalThis.__vlcActivos = ASSETS;
 
 // --- Caché en memoria (LRU) -------------------------------------------------
@@ -81,14 +88,27 @@ async function optimizarImagen(req, env, ctx) {
   const src = u.searchParams.get("url") ?? "";
   const w = Number(u.searchParams.get("w"));
   const q = Math.min(100, Math.max(1, Number(u.searchParams.get("q")) || 75));
-  if (!src.startsWith("/") || src.startsWith("//") || !ANCHOS.has(w)) return new Response("Solicitud no válida", { status: 400 });
   const webp = /image\/webp/.test(req.headers.get("accept") ?? "");
-  const clave = `img|${u.search}|${webp ? 1 : 0}`;
+  return imagenOptimizada(src, w, q, webp, `img|${u.search}|${webp ? 1 : 0}`, u.origin, env, ctx);
+}
+
+// /_img/<ancho>/<calidad>/<versión>/<ruta>.webp: normalmente lo entrega
+// Cloudflare como archivo estático (gratis). Llega aquí solo si ese archivo
+// aún no existe (foto recién cambiada en el ERP, antes de reconstruir la web).
+async function imagenEstatica(req, env, ctx, ruta) {
+  const d = leerRutaImagenEstatica(ruta);
+  if (!d) return new Response("Solicitud no válida", { status: 400 });
+  return imagenOptimizada(d.src, d.ancho, d.calidad, true, `imgest|${ruta}`, new URL(req.url).origin, env, ctx);
+}
+
+async function imagenOptimizada(src, w, q, webp, clave, base, env, ctx) {
+  if (!src.startsWith("/") || src.startsWith("//") || !ANCHOS.has(w)) return new Response("Solicitud no válida", { status: 400 });
   const guardada = cacheLeer(clave);
   if (guardada) return desdeCache(guardada, "HIT");
 
-  const origen = new URL(src, u.origin);
-  const fuente = servir(origen.pathname) ?? (await app.fetch(new Request(origen, { headers: { Accept: "image/*" } }), { ...env, ASSETS }, ctx));
+  const origen = new URL(src, base);
+  const deEstaticos = !servir(origen.pathname) && env.ESTATICOS ? await env.ESTATICOS.fetch(new Request(origen)).catch(() => null) : null;
+  const fuente = servir(origen.pathname) ?? (deEstaticos?.ok ? deEstaticos : null) ?? (await app.fetch(new Request(origen, { headers: { Accept: "image/*" } }), { ...env, ASSETS }, ctx));
   const tipo = fuente.headers.get("content-type") ?? "";
   if (!fuente.ok || !fuente.body || !/^image\/(jpeg|png|webp|gif|avif)/.test(tipo)) return new Response("No es una imagen válida", { status: 400 });
   const comun = { "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "script-src 'none'; frame-src 'none'; sandbox;", Vary: "Accept" };
@@ -134,6 +154,7 @@ function esCacheable(req, ruta) {
     !ruta.startsWith("/api/") &&
     !ruta.startsWith("/images/") &&
     !ruta.startsWith("/_next/") &&
+    !ruta.startsWith("/_img/") &&
     !req.headers.has("authorization")
   );
 }
@@ -196,6 +217,7 @@ function noIndexar(r, env, url) {
 const manejar = conRegistro(
   async (req, env, ctx) => {
     const u = new URL(req.url);
+    if (env.ESTATICOS) globalThis.__vlcEstaticos = env.ESTATICOS;
     // Producción: todo por HTTPS (http:// → https:// permanente, misma ruta).
     if (env.ENTORNO === "produccion" && u.protocol === "http:") {
       u.protocol = "https:";
@@ -205,6 +227,7 @@ const manejar = conRegistro(
     let r;
     if (req.method === "GET" || req.method === "HEAD") r = servir(ruta);
     if (!r && req.method === "GET" && ruta === "/_next/image") r = await optimizarImagen(req, env, ctx);
+    if (!r && req.method === "GET" && ruta.startsWith("/_img/")) r = await imagenEstatica(req, env, ctx, ruta);
     if (!r) [r] = await pagina(req, env, ctx, ruta);
     return noIndexar(r, env, u);
   },

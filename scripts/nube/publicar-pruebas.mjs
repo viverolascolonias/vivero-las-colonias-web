@@ -26,6 +26,12 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statS
 import { join, relative } from "node:path";
 
 const PRODUCCION = process.argv.includes("--produccion");
+// --estaticos: los archivos estáticos (JS/CSS/fuentes/fotos optimizadas) van al
+// servicio Static Assets de Cloudflare (gratis, NO cuentan en el cupo de
+// solicitudes). Lo usa Workers Builds (scripts/nube/construir-produccion.sh):
+// desde la sesión de trabajo el proxy impide subirlos.
+const ESTATICOS = process.argv.includes("--estaticos");
+const FOTOS = process.env.FOTOS_DIR || ".cloudflare/fotos";
 const SOLO_PREPARAR = process.argv.includes("--solo-preparar");
 if (PRODUCCION && !SOLO_PREPARAR && process.env.AUTORIZADO_PRODUCCION !== "1") {
   console.error("Producción NO autorizada: usa --solo-preparar, o AUTORIZADO_PRODUCCION=1 con autorización explícita del dueño.");
@@ -64,7 +70,8 @@ rmSync(DESTINO, { recursive: true, force: true });
 mkdirSync(DESTINO, { recursive: true });
 cpSync(join(SALIDA, "bundle"), join(DESTINO, "bundle"), { recursive: true });
 
-// Archivos estáticos → módulos de datos (.bin) dentro del Worker.
+// Archivos estáticos → módulos de datos (.bin) dentro del Worker, o (con
+// --estaticos) carpeta para Static Assets.
 const activos = [];
 function recorrer(dir) {
   for (const n of readdirSync(dir)) {
@@ -80,6 +87,13 @@ let total = 0;
 activos.forEach((ruta, i) => {
   const rel = "/" + relative(join(SALIDA, "assets"), ruta).split("\\").join("/");
   if (rel.startsWith("/uploads/") || rel.endsWith(".map") || rel.startsWith("/.vite/")) return;
+  if (ESTATICOS) {
+    mkdirSync(join(DESTINO, "estaticos", rel, ".."), { recursive: true });
+    cpSync(ruta, join(DESTINO, "estaticos", rel));
+    total += statSync(ruta).size;
+    mapa.push(rel);
+    return;
+  }
   const destino = join(DESTINO, "bundle/__activos", `${i}.bin`);
   mkdirSync(join(DESTINO, "bundle/__activos"), { recursive: true });
   cpSync(ruta, destino);
@@ -88,15 +102,39 @@ activos.forEach((ruta, i) => {
   const ext = rel.split(".").pop().toLowerCase();
   mapa.push(`  ${JSON.stringify(rel)}: { datos: a${i}, tipo: ${JSON.stringify(TIPOS[ext] ?? "application/octet-stream")} },`);
 });
-writeFileSync(
-  join(DESTINO, "bundle/__activos.js"),
-  `${importes.join("\n")}\nexport default {\n${mapa.join("\n")}\n};\n`
-);
+if (ESTATICOS) {
+  writeFileSync(join(DESTINO, "bundle/__activos.js"), "export default {};\n");
+  // Fotos optimizadas generadas por scripts/nube/generar-fotos.mjs.
+  if (existsSync(join(FOTOS, "_img"))) cpSync(join(FOTOS, "_img"), join(DESTINO, "estaticos/_img"), { recursive: true });
+  // Cabeceras de los archivos estáticos (no pasan por el Worker). En
+  // *.workers.dev nunca indexables (la web oficial sigue siendo la de Vercel).
+  const host = `https://${CONFIG.nombre}.viverolascolonias.workers.dev/*`;
+  writeFileSync(
+    join(DESTINO, "estaticos/_headers"),
+    [
+      "/*",
+      "  X-Content-Type-Options: nosniff",
+      ...(PRODUCCION ? ["  Strict-Transport-Security: max-age=63072000"] : ["  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex"]),
+      "/_next/static/*",
+      "  Cache-Control: public, max-age=31536000, immutable",
+      "/_img/*",
+      "  Cache-Control: public, max-age=604800",
+      ...(PRODUCCION ? [host, "  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex"] : []),
+      "",
+    ].join("\n")
+  );
+} else {
+  writeFileSync(
+    join(DESTINO, "bundle/__activos.js"),
+    `${importes.join("\n")}\nexport default {\n${mapa.join("\n")}\n};\n`
+  );
+}
 
 // Punto de entrada: archivos estáticos, /_next/image, caché de páginas,
 // no indexación en pruebas y tarea programada (ver scripts/nube/entrada-worker.js).
 copyFileSync("scripts/nube/entrada-worker.js", join(DESTINO, "bundle/__entrada.js"));
 copyFileSync("scripts/nube/registro-tecnico.js", join(DESTINO, "bundle/__registro.js"));
+copyFileSync("scripts/nube/ruta-imagen.mjs", join(DESTINO, "bundle/__ruta_imagen.js"));
 
 writeFileSync(
   join(DESTINO, "wrangler.jsonc"),
@@ -125,12 +163,19 @@ writeFileSync(
       services: [{ binding: "ERP", service: CONFIG.erp }],
       images: { binding: "IMAGES" },
       triggers: { crons: ["*/5 * * * *"] },
+      // Static Assets: se sirven SIN invocar el Worker (gratis, fuera del cupo);
+      // lo que no es archivo estático lo atiende el Worker.
+      ...(ESTATICOS ? { assets: { directory: "estaticos", binding: "ESTATICOS" } } : {}),
     },
     null,
     2
   )
 );
-console.log(`Paquete listo: ${mapa.length} archivos estáticos (${(total / 1048576).toFixed(2)} MB) incluidos en el Worker.`);
+console.log(
+  ESTATICOS
+    ? `Paquete listo: ${mapa.length} archivos de la app + fotos optimizadas como Static Assets (${(total / 1048576).toFixed(2)} MB de la app).`
+    : `Paquete listo: ${mapa.length} archivos estáticos (${(total / 1048576).toFixed(2)} MB) incluidos en el Worker.`
+);
 
 if (!SOLO_PREPARAR) {
   execFileSync("npx", ["--yes", "wrangler@4", "deploy", "-c", join(DESTINO, "wrangler.jsonc")], {
