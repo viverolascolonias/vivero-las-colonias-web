@@ -133,6 +133,30 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
   (/rosales/freedom-trepadora, Agotado). 0 imágenes ni enlaces rotos.
 - Dominio y DNS: NO autorizados todavía.
 
+## Workers Builds + Static Assets (cupo de solicitudes)
+
+- Cupo Workers Free: 100.000 solicitudes/día para TODA la cuenta (también el ERP).
+  Antes: ~25–78 solicitudes por página. Ahora solo HTML/RSC pasan por el Worker
+  (1 por página); JS/CSS/fuentes y fotos son Static Assets (gratis, ilimitados).
+- vite.config.ts (plugin `ahorroDeSolicitudes`) parchea vinext al compilar:
+  next/image → `/_img/<ancho>/<calidad>/<v...|->/<ruta>.webp`
+  (scripts/nube/ruta-imagen.mjs) y `<Link>` sin prefetch salvo `prefetch` explícito.
+  Si vinext cambia ese código, la compilación falla a propósito.
+- `scripts/nube/generar-fotos.mjs`: genera todas las variantes (16 anchos, webp q75)
+  de imágenes del sitio, public/ y catálogo del ERP + `lib/fotos-estaticas.json`.
+- El Worker atiende `/_img/...` si el archivo aún no existe (foto recién cambiada)
+  y `pedirReconstruccionSiFaltanFotos` (cron) llama al Deploy Hook
+  (secreto `DEPLOY_HOOK_URL` de vivero-web; ≤1 vez/15 min y por conjunto).
+- Producción `vivero-web` la publica Workers Builds: comando de compilación
+  `bash scripts/nube/construir-produccion.sh`, despliegue
+  `npx wrangler deploy -c .cloudflare/despliegue/wrangler.jsonc`, ruta vigilada
+  `despliegue/produccion.txt` (commit APROBADO; ver despliegue/LEEME.md).
+  NO publicar producción desde la sesión con publicar-pruebas.mjs (sobrescribiría
+  la versión con Static Assets; además el proxy impide subir assets).
+- Pruebas `vivero-web-prueba` sigue publicándose desde la sesión (modo incluido).
+- `_headers` de los assets: noindex solo para el host workers.dev de producción.
+- Límite gratuito: 5 programaciones (cron) por cuenta: hoy 4 (2 webs */5, 2 ERP */20).
+
 ## Pedidos web «Por revisar»
 
 - `app/api/pedidos-web/route.ts`: copia del pedido (sendBeacon desde el
