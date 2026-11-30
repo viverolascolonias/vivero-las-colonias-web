@@ -166,8 +166,15 @@ async function pagina(req, env, ctx, ruta) {
   return [desdeCache(v, "MISS"), "MISS"];
 }
 
+// Producción: igual que en Vercel, HSTS de 2 años en toda respuesta HTTPS.
+function seguridadProduccion(r) {
+  const res = new Response(r.body, r);
+  res.headers.set("Strict-Transport-Security", "max-age=63072000");
+  return res;
+}
+
 function noIndexar(r, env) {
-  if (env.ENTORNO === "produccion") return r;
+  if (env.ENTORNO === "produccion") return seguridadProduccion(r);
   const res = new Response(r.body, r);
   res.headers.set("X-Robots-Tag", NO_INDEXAR);
   if (!/^text\/html/.test(res.headers.get("content-type") ?? "")) return res;
@@ -184,7 +191,13 @@ function noIndexar(r, env) {
 // solo errores, respuestas 5xx, solicitudes lentas y arranques en frío.
 const manejar = conRegistro(
   async (req, env, ctx) => {
-    const ruta = new URL(req.url).pathname;
+    const u = new URL(req.url);
+    // Producción: todo por HTTPS (http:// → https:// permanente, misma ruta).
+    if (env.ENTORNO === "produccion" && u.protocol === "http:") {
+      u.protocol = "https:";
+      return new Response(null, { status: 301, headers: { Location: u.toString() } });
+    }
+    const ruta = u.pathname;
     let r;
     if (req.method === "GET" || req.method === "HEAD") r = servir(ruta);
     if (!r && req.method === "GET" && ruta === "/_next/image") r = await optimizarImagen(req, env, ctx);

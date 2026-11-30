@@ -155,3 +155,69 @@ Orden sugerido el día de la migración: (1) migrar el ERP real (kit
 `scripts/migracion` del ERP, autorización aparte); (2) `migrar-listas-web.mjs
 vivero-erp --aplicar`; (3) crear KV de producción, subir imágenes, publicar
 `vivero-web`; (4) `verificar-antes-de-migrar.mjs` sin bloqueos; (5) Fase 1.
+
+## 11. Orden definitivo (aprobado como plan; cada paso requiere autorización)
+
+1. **ERP de producción** (repositorio del ERP, `docs/MIGRACION-PRODUCCION.md`):
+   promover pruebas → `vivero-erp`, Face ID, Gmail/OpenFactura.
+2. **Web de producción en workers.dev** (sin dominio todavía):
+   crear KV de la web, `subir-imagenes.mjs`, `publicar-pruebas.mjs --produccion`
+   con `AUTORIZADO_PRODUCCION=1 KV_PRODUCCION=<id>` → `vivero-web`, conectado
+   por service binding a `vivero-erp`. Esperar la primera sincronización
+   (≤ 5 min) y comprobar 71 fichas.
+3. **Verificación sin bloqueos**: `verificar-antes-de-migrar.mjs
+   https://vivero-web.viverolascolonias.workers.dev` (0 URLs con 404, sin
+   noindex, sitemap/robots de producción, HTTPS).
+4. **Zona Cloudflare Free** con el archivo `docs/zona-cloudflare-viverolascolonias.cl.txt`
+   (TXT de Search Console + CAA). Sin MX que copiar.
+5. **Cambio de servidores DNS en NIC Chile** (sección 12) + Custom Domains
+   del Worker (sección 13).
+6. **Email Routing** para contacto@ (sección 14), opcional y gratis.
+
+## 12. Instrucciones para NIC Chile (las realiza el dueño)
+
+1. Al crear la zona, Cloudflare muestra **dos servidores de nombre** con forma
+   `nombre.ns.cloudflare.com` (anotarlos exactamente; son propios de la cuenta).
+2. Entrar a https://www.nic.cl con la cuenta del titular del dominio →
+   **Mis dominios** → `viverolascolonias.cl` → opción para **modificar los
+   servidores de nombre (DNS)**.
+3. Reemplazar `ns1.vercel-dns.com` y `ns2.vercel-dns.com` por los dos de
+   Cloudflare. Dejar vacíos los campos de dirección IP (no se usan "glue").
+   No activar DNSSEC por ahora (hoy está desactivado).
+4. Guardar. NIC Chile publica el cambio normalmente en minutos u horas; los
+   resolvers del mundo pueden seguir usando Vercel hasta ~6 h (TTL actual de
+   los NS). Durante ese tiempo ambos sitios responden con el mismo contenido.
+5. En Cloudflare la zona pasa a **Active** cuando detecta el cambio.
+
+## 13. Activación de HTTPS sin interrupción
+
+- Los **Custom Domains** del Worker (`viverolascolonias.cl` y
+  `www.viverolascolonias.cl`) se agregan en Workers → `vivero-web` →
+  Settings → Domains & Routes, ANTES o justo después del cambio en NIC Chile.
+  Cloudflare emite el certificado automáticamente (Universal SSL, gratis,
+  autoridades permitidas por el CAA) en cuanto la zona está activa.
+- El Worker de producción ya fuerza HTTPS (http → https 301) y envía
+  `Strict-Transport-Security: max-age=63072000`, igual que Vercel hoy
+  (probado en local: http → 301, https → HSTS, pruebas sin HSTS).
+- Verificación inmediata tras activar: `curl -I https://viverolascolonias.cl`
+  y `https://www.viverolascolonias.cl` → 200 con certificado válido;
+  `verificar-antes-de-migrar.mjs https://www.viverolascolonias.cl` sin bloqueos.
+- Riesgo residual: quien llegue a Cloudflare en los minutos previos a la
+  emisión del certificado vería un error HTTPS (no hay respaldo HTTP por
+  HSTS). Mitigación: horario de bajo tráfico y comprobar el certificado de
+  inmediato; si demora, aplicar la reversión rápida (sección 6).
+
+## 14. Correo contacto@viverolascolonias.cl con Cloudflare Email Routing ($0)
+
+Hoy el dominio NO recibe correos (sin MX). Con la zona activa en Cloudflare:
+1. Email → Email Routing → **Enable**. Cloudflare agrega solo los registros
+   necesarios (MX `route1/2/3.mx.cloudflare.net` y SPF
+   `v=spf1 include:_spf.mx.cloudflare.net ~all`).
+2. **Destination addresses** → agregar la casilla Gmail del vivero →
+   confirmar el correo de verificación que llega a Gmail (paso del dueño).
+3. **Routing rules** → `contacto@viverolascolonias.cl` → enviar a esa casilla.
+4. Agregar DMARC informativo: TXT `_dmarc` = `v=DMARC1; p=none;`.
+5. Probar: enviar un correo desde otra cuenta a contacto@ y verificar que
+   llega a Gmail. Las respuestas salen desde Gmail (enviar *como* contacto@
+   necesita un servidor SMTP del dominio, que no es gratis).
+Reversión: desactivar Email Routing (vuelve a no recibir, como hoy).

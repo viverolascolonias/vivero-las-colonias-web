@@ -127,6 +127,10 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
   `vivero-web` (publicar exige AUTORIZADO_PRODUCCION=1 y KV_PRODUCCION).
 - `scripts/nube/verificar-antes-de-migrar.mjs <url>`: bloquea si alguna URL
   del sitemap actual daría 404/5xx o si hay noindex en producción.
+- Producción (ENTORNO=produccion) fuerza HTTPS (301) y envía HSTS de 2 años
+  como Vercel. Orden definitivo, NIC Chile, HTTPS y Email Routing: secciones
+  11–14 de docs/MIGRACION-DOMINIO.md. El ERP va primero (repo ERP:
+  docs/MIGRACION-PRODUCCION.md).
 
 ## Portadas y pendientes
 
