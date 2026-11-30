@@ -32,6 +32,14 @@ export function esFotoDeCatalogo(ruta: string): boolean {
 export function resolverImagenPublica(rutaBase: string): string | null {
   const c = catalogoActual();
   const esCatalogo = esFotoDeCatalogo(rutaBase);
+  // Portadas de categorías: si el ERP publicó una (ERP → Catálogo web), manda
+  // esa; si no, la del sitio (si existiera) o el placeholder de marca.
+  if (!esCatalogo && c.origen !== "incluido") {
+    for (const ext of EXTENSIONES) {
+      const img = c.imagenes[`${rutaBase}${ext}`];
+      if (img) return `/${rutaBase}${ext}?v=${img.version}`;
+    }
+  }
   for (const ext of EXTENSIONES) {
     const ruta = `${rutaBase}${ext}`;
     // Con catálogo del ERP manda el ERP (una foto quitada allá desaparece acá).

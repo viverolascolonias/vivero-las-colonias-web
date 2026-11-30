@@ -27,7 +27,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ruta: s
   const copia = await e.ARCHIVOS.getWithMetadata<Meta>(`img/${ruta}`, "arrayBuffer");
 
   const c = await cargarCatalogo();
-  const esCatalogo = esFotoDeCatalogo(ruta);
+  // Fotos de productos y portadas publicadas por el ERP (ERP → Catálogo web).
+  const esCatalogo = esFotoDeCatalogo(ruta) || (c.origen !== "incluido" && !!c.imagenes[ruta]);
   if (esCatalogo && c.origen !== "incluido") {
     const img = c.imagenes[ruta];
     if (!img) return new Response("No encontrado", { status: 404 });

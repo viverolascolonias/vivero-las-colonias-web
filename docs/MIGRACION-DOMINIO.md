@@ -7,13 +7,35 @@ el dominio, el DNS, `main` ni la página de producción.
 
 | Elemento | Estado |
 |---|---|
-| Registro del dominio | NIC Chile (.cl) — dueño del dominio: el vivero |
-| DNS autoritativo | **Vercel DNS** (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`) |
-| DNSSEC | Desactivado |
+| Registro del dominio | NIC Chile (.cl) |
+| DNS autoritativo | **Vercel DNS** (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`), TTL de NS 6 h (21600 s) |
+| DNSSEC | Desactivado (sin registro DS): nada que coordinar |
 | Hosting | Vercel Hobby, proyecto `vivero-las-colonias-web-2026` (uso comercial NO permitido) |
 | Apex y www | Ambos responden 200 (sin redirección entre ellos); canonical = `https://viverolascolonias.cl` |
 | HSTS | `max-age=63072000` (2 años): el sitio DEBE responder por HTTPS sin interrupción |
-| Correo | `contacto@viverolascolonias.cl` publicado en la web. Los registros MX/SPF/DKIM/DMARC **no se pudieron leer** con el token disponible → hay que exportarlos (paso 0.1) |
+
+### 1.1 Inventario DNS (consulta pública DNS-over-HTTPS; la API de Vercel no permite listar la zona con el token disponible)
+
+| Nombre | Tipo | Valor | TTL | ¿Copiar a Cloudflare? |
+|---|---|---|---|---|
+| viverolascolonias.cl | A | 216.198.79.65 · 216.198.79.1 · 64.29.17.1 (Vercel) | 1800 | No: lo reemplaza el Custom Domain del Worker |
+| www | A | IPs de Vercel | 1800 | No: Custom Domain del Worker |
+| `*` (comodín) | A | IPs de Vercel (por eso `mail.` y `webmail.` "existen") | 1800 | No (opcional) |
+| viverolascolonias.cl | TXT | `google-site-verification=…` (Search Console) | 60 | **Sí, idéntico** |
+| viverolascolonias.cl | CAA | `0 issue "pki.goog"` · `"letsencrypt.org"` · `"sectigo.com"` | 60 | **Sí** (+ `ssl.com`, que también usa Cloudflare) |
+| MX / SPF / DKIM / DMARC / MTA-STS / autodiscover | — | **No existen** | — | — |
+
+### 1.2 Correo: hallazgo importante
+
+**El dominio no tiene registros MX**: hoy `contacto@viverolascolonias.cl`
+(publicado en la web) **no puede recibir correos**; los mensajes enviados a esa
+dirección rebotan o se pierden. No hay proveedor de correo configurado (sin
+SPF, DKIM ni DMARC). Consecuencia para la migración: **no hay correo que
+interrumpir**. Propuesta opcional y gratuita una vez que el DNS esté en
+Cloudflare: **Cloudflare Email Routing** ($0) para que `contacto@` reenvíe a
+la casilla Gmail del vivero (crea MX + SPF automáticamente; se agrega DMARC
+`p=none`). Enviar *como* `contacto@` desde Gmail requiere un servidor SMTP del
+dominio (no incluido gratis): se seguiría respondiendo desde Gmail.
 
 ## 2. Estrategia recomendada ($0)
 
@@ -52,19 +74,33 @@ Chile (sin costo nuevo; la renovación anual es la misma de siempre).
 7. **Search Console**: confirmar acceso a la propiedad (si es de dominio, su
    TXT debe estar en la zona nueva).
 
-## 4. Fase 1 — Cambio (ventana de bajo tráfico, ~1 hora de trabajo)
+## 4. Fase 1 — Cambio con mínima interrupción
 
-1. En la zona Cloudflare: Workers → `vivero-web` → *Custom Domains* →
-   agregar `viverolascolonias.cl` y `www.viverolascolonias.cl` (mismo
-   comportamiento actual: ambos 200, canonical al apex).
-2. En NIC Chile: reemplazar los servidores de nombre por los 2 que asigna
-   Cloudflare. (Requiere al dueño: acceso a NIC Chile.)
-3. Durante la propagación (minutos a ~24 h) unos visitantes llegan a Vercel y
-   otros a Cloudflare: **ambos deben estar operativos** (no borrar nada en
-   Vercel). El correo no se interrumpe porque los MX son idénticos.
-4. Verificar: certificado válido en apex y www, 200 en páginas clave, 301 de
-   descontinuados, robots.txt/sitemap de producción, sin `X-Robots-Tag:
-   noindex`, pedido por WhatsApp, envío y recepción de un correo de prueba.
+Por qué la interrupción esperada es prácticamente nula:
+- Durante la propagación (los resolvers guardan los NS de Vercel hasta 6 h)
+  Vercel sigue sirviendo el sitio sin cambios; quienes ya ven Cloudflare
+  reciben el Worker con contenido equivalente (verificado URL por URL).
+- No hay correo que pueda cortarse (sin MX).
+- Sin DNSSEC: no hay que coordinar registros DS.
+
+Pasos (ventana de bajo tráfico, p. ej. domingo 23:00):
+1. (Días antes) Zona en Cloudflare Free creada con: TXT de Search Console,
+   CAA (pki.goog, letsencrypt.org, sectigo.com, ssl.com). Worker `vivero-web`
+   publicado en workers.dev y `verificar-antes-de-migrar.mjs` SIN bloqueos.
+2. En Cloudflare: Workers → `vivero-web` → Custom Domains → agregar
+   `viverolascolonias.cl` y `www.viverolascolonias.cl`.
+3. En NIC Chile: reemplazar `ns1/ns2.vercel-dns.com` por los 2 NS que asigna
+   Cloudflare. **No borrar nada en Vercel** (proyecto ni zona).
+4. Cloudflare activa la zona (minutos a pocas horas) y emite el certificado
+   Universal SSL (normalmente < 15 min). Riesgo residual: un visitante que
+   resuelva ya a Cloudflare antes de emitirse el certificado vería un error
+   TLS durante esos minutos (por HSTS no hay respaldo HTTP). Por eso se hace
+   en horario de bajo tráfico y se verifica el certificado de inmediato.
+5. Verificar: certificado válido (apex y www), 200 en páginas clave, 301 de
+   descontinuados, robots.txt/sitemap de producción, sin `noindex`, carrito y
+   pedido por WhatsApp, imágenes. Search Console sigue verificada (TXT).
+6. (Opcional, $0) Email Routing para `contacto@` → Gmail, y enviar un correo
+   de prueba.
 
 ## 5. Fase 2 — Seguimiento (30 días)
 
@@ -76,11 +112,12 @@ Chile (sin costo nuevo; la renovación anual es la misma de siempre).
 
 ## 6. Reversión (si algo falla)
 
-| Momento | Acción | Tiempo |
+| Momento | Acción | Efecto |
 |---|---|---|
-| Antes del paso 1.2 | Nada que revertir (producción intacta) | — |
-| Después, problema en la web | En la zona Cloudflare quitar el Custom Domain y apuntar apex/www a Vercel (A `76.76.21.21` o los valores que indique Vercel, nube gris). Vercel sigue teniendo el dominio asignado | 5–10 min |
-| Problema grave de DNS/correo | En NIC Chile volver a `ns1.vercel-dns.com` / `ns2.vercel-dns.com` (la zona de Vercel no se borra) | 1–24 h de propagación |
+| Antes del paso 1.3 | Nada que revertir | Producción intacta |
+| Problema en la web, zona Cloudflare activa | Quitar los Custom Domains y crear en Cloudflare `A @ 76.76.21.21` y `CNAME www cname.vercel-dns.com` (nube gris, TTL 300). Vercel conserva el dominio asignado y vuelve a servir | 5–10 min |
+| Problema grave de DNS | En NIC Chile volver a `ns1.vercel-dns.com` / `ns2.vercel-dns.com` (la zona de Vercel se conservó intacta) | hasta ~6 h (TTL de NS) |
+| Correo | No aplica hoy (sin MX). Si se activó Email Routing y falla, se desactiva en Cloudflare | inmediato |
 
 ## 7. SEO: qué se conserva y cómo se verifica
 

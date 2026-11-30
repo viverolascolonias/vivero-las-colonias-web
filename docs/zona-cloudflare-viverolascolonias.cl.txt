@@ -1,0 +1,9 @@
+; Registros a crear en la zona Cloudflare de viverolascolonias.cl (archivo BIND
+; para "Import DNS records"). Inventario público del 30-11-2026.
+; apex y www NO van aquí: los crea el Custom Domain del Worker `vivero-web`.
+; No hay registros de correo (MX/SPF/DKIM/DMARC) en el DNS actual.
+viverolascolonias.cl.	300	IN	TXT	"google-site-verification=Ial7xbd1IZJ2XnOtwg6iBX_ePuT8BIEgKx6UwF8CFHQ"
+viverolascolonias.cl.	300	IN	CAA	0 issue "pki.goog"
+viverolascolonias.cl.	300	IN	CAA	0 issue "letsencrypt.org"
+viverolascolonias.cl.	300	IN	CAA	0 issue "sectigo.com"
+viverolascolonias.cl.	300	IN	CAA	0 issue "ssl.com"

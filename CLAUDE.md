@@ -130,14 +130,17 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
 
 ## Portadas y pendientes
 
-- Las 5 portadas de categorías de Plantas son
-  `imagenes-sitio/plantas/{ornamental,arbol,arbusto,interior,otra}.(jpg|png|webp)`
-  (ver IMAGENES.md). No existen en ninguna copia recuperada; mientras falten se
-  muestra el placeholder de marca. `esFotoDeCatalogo()` las trata como imágenes
-  del sitio (no del ERP). No inventarlas: las entrega el dueño.
-- 23 productos publicados el 04-11 hoy están Inactivos en el ERP (22 rosales
-  desactivados el 17-11 y la hortensia blanca el 25-11), sin clasificar: el
-  dueño decide su estado comercial (lista enviada el 30-11-2026).
+- Las 5 portadas de categorías de Plantas (`images/plantas/{ornamental,arbol,
+  arbusto,interior,otra}.*`) las sube el dueño desde ERP → Catálogo web →
+  "Portadas de categorías"; llegan en `imagenes` del catálogo del ERP y la web
+  las prefiere (lib/images.ts, app/images/[...ruta]). Sin portada → archivo del
+  sitio si existiera → placeholder de marca. No inventarlas.
+- Los 23 inactivos fueron clasificados por el dueño el 30-11-2026 (19 Agotado,
+  4 Disponible) en el ERP de pruebas; copia aprobada en el repo del ERP:
+  `datos/estados-web-aprobados-2026-11-30.json` (se aplica a producción al
+  migrar). Web de pruebas: 71 productos, 47 disponibles, 24 agotados.
+- DNS (consulta pública 30-11-2026): sin MX/SPF/DKIM/DMARC → contacto@ no
+  recibe correo hoy. Zona a importar: `docs/zona-cloudflare-viverolascolonias.cl.txt`.
 
 ## Pruebas útiles
 

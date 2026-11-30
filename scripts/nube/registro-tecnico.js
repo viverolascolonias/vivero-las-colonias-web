@@ -63,6 +63,29 @@ export function instalarSaneado() {
   }
 }
 
+/** Errores que ocurren DESPUÉS de empezar a enviar la respuesta (streaming):
+ * se registran con su ruta y el flujo se corta igual que antes. */
+function vigilarCuerpo(r, info) {
+  if (!r.body || r.status === 101) return r;
+  const lector = r.body.getReader();
+  const cuerpo = new ReadableStream({
+    async pull(c) {
+      try {
+        const { done, value } = await lector.read();
+        if (done) c.close();
+        else c.enqueue(value);
+      } catch (e) {
+        console.error(JSON.stringify({ ...info, t: "error-durante-respuesta", estado: r.status, error: sanear(aTexto(e)) }));
+        c.error(e);
+      }
+    },
+    cancel(motivo) {
+      return lector.cancel(motivo);
+    },
+  });
+  return new Response(cuerpo, { status: r.status, statusText: r.statusText, headers: r.headers });
+}
+
 let arranqueEnFrio = true;
 /**
  * Envuelve el fetch del Worker: registra errores, respuestas 5xx, solicitudes
@@ -75,13 +98,23 @@ export function conRegistro(manejar, { servicio, todas = false, lentoMs = 1500 }
     const frio = arranqueEnFrio;
     arranqueEnFrio = false;
     const ruta = rutaSegura(new URL(req.url).pathname);
+    const info = { s: servicio, m: req.method, ruta };
+    // Errores en tareas de fondo (waitUntil): se registran en vez de perderse.
+    const ctxVigilado = {
+      waitUntil: (p) =>
+        ctx.waitUntil(
+          Promise.resolve(p).catch((e) => console.error(JSON.stringify({ ...info, t: "error-segundo-plano", error: sanear(aTexto(e)) })))
+        ),
+      passThroughOnException: () => ctx.passThroughOnException?.(),
+      props: ctx.props,
+    };
     try {
-      const r = await manejar(req, env, ctx);
+      const r = await manejar(req, env, ctxVigilado);
       const ms = Date.now() - t0;
       if (todas || frio || r.status >= 500 || ms >= lentoMs) {
-        console.log(JSON.stringify({ s: servicio, t: "solicitud", m: req.method, ruta, estado: r.status, ms, frio }));
+        console.log(JSON.stringify({ ...info, t: "solicitud", estado: r.status, ms, frio }));
       }
-      return r;
+      return vigilarCuerpo(r, info);
     } catch (e) {
       console.error(JSON.stringify({ s: servicio, t: "error", m: req.method, ruta, ms: Date.now() - t0, frio, error: sanear(aTexto(e)) }));
       return new Response("Error interno. Intenta de nuevo en unos segundos.", {
