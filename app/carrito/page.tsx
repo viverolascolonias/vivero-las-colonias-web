@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import Container from "@/app/components/ui/Container";
 import { Button, LinkButton } from "@/app/components/ui/Button";
-import { useCarrito } from "@/app/components/carrito/CarritoContext";
+import { useCarrito, type CambioCarrito } from "@/app/components/carrito/CarritoContext";
 import DatosClienteForm from "@/app/components/carrito/DatosClienteForm";
 import { AvisoDisponibilidad } from "@/app/components/producto/Disponibilidad";
 import { formatCLP } from "@/lib/format";
 import { LIMITAR_POR_STOCK } from "@/lib/config";
 import { resolverPrecioUnitario } from "@/lib/precios";
-import { abrirWhatsApp } from "@/lib/whatsapp";
+import { abrirWhatsApp, linkWhatsApp } from "@/lib/whatsapp";
 import {
   construirMensajeWhatsApp,
   generarReferenciaPedido,
@@ -20,8 +20,24 @@ import {
 type Paso = "carrito" | "datos" | "confirmado";
 
 export default function CarritoPage() {
-  const { items, actualizarCantidad, quitarItem, totalEstimado, vaciar } = useCarrito();
+  const { items, actualizarCantidad, quitarItem, totalEstimado, vaciar, revalidar, ultimaValidacion } = useCarrito();
   const [paso, setPaso] = useState<Paso>("carrito");
+  // Antes de pedir los datos (y, si pasó un rato, antes de enviar) se
+  // revalidan precios y disponibilidad con el catálogo vigente del ERP.
+  const [cambios, setCambios] = useState<CambioCarrito[]>([]);
+  const [validando, setValidando] = useState(false);
+
+  async function continuarADatos() {
+    setValidando(true);
+    const c = await revalidar();
+    setValidando(false);
+    if (c && c.length) {
+      setCambios(c);
+      return; // el cliente revisa el carrito actualizado y vuelve a presionar
+    }
+    setCambios([]);
+    setPaso("datos");
+  }
   const [datosGuardados, setDatosGuardados] = useState<DatosClienteWeb | null>(null);
   const [referencia, setReferencia] = useState<string | null>(null);
 
@@ -29,14 +45,47 @@ export default function CarritoPage() {
     setDatosGuardados(leerDatosClienteGuardados());
   }, []);
 
-  function enviarPedido(datos: DatosClienteWeb) {
+  async function enviarPedido(datos: DatosClienteWeb) {
+    let esperado = false;
+    if (Date.now() - ultimaValidacion() > 2 * 60_000) {
+      // Pasó tiempo desde la última revisión: se vuelve a validar.
+      esperado = true;
+      const c = await revalidar();
+      if (c && c.length) {
+        setCambios(c);
+        setPaso("carrito");
+        return;
+      }
+    }
     const ref = generarReferenciaPedido();
     const mensaje = construirMensajeWhatsApp(items, datos, ref);
-    abrirWhatsApp(mensaje);
+    // Tras una espera, Safari (iPhone) bloquea ventanas nuevas: se abre en la misma pestaña.
+    if (esperado) window.location.href = linkWhatsApp(mensaje);
+    else abrirWhatsApp(mensaje);
     setReferencia(ref);
     setPaso("confirmado");
     vaciar();
   }
+
+  const avisoCambios = cambios.length > 0 && (
+    <div role="status" className="mb-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-cream-100)] p-4 text-sm text-[var(--color-forest-dark)]">
+      <p className="font-medium">Actualizamos tu carrito con los precios y la disponibilidad vigentes:</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        {cambios.map((c, i) => (
+          <li key={i}>
+            {c.tipo === "no-disponible"
+              ? `${c.nombre}: ya no está disponible y se quitó del carrito.`
+              : c.tipo === "precio"
+                ? `${c.nombre}: precio actualizado de ${c.antes === null ? "a consultar" : formatCLP(c.antes)} a ${c.ahora === null ? "a consultar" : formatCLP(c.ahora)}.`
+                : "Se actualizaron los precios por mayor."}
+          </li>
+        ))}
+      </ul>
+      {items.length > 0 && (
+        <p className="mt-2">Revisa el total y vuelve a presionar &quot;Enviar pedido por WhatsApp&quot;.</p>
+      )}
+    </div>
+  );
 
   if (paso === "confirmado") {
     return (
@@ -59,6 +108,7 @@ export default function CarritoPage() {
   if (items.length === 0) {
     return (
       <Container className="py-24 text-center">
+        <div className="mx-auto max-w-xl text-left">{avisoCambios}</div>
         <h1 className="text-3xl font-medium text-[var(--color-forest-dark)]">Tu carrito está vacío</h1>
         <p className="mt-3 text-[var(--color-ink-soft)]">Aún no has agregado rosales ni plantas.</p>
         <LinkButton href="/rosales" className="mt-8">
@@ -75,6 +125,7 @@ export default function CarritoPage() {
 
         {paso === "carrito" && (
           <>
+            {avisoCambios}
             <ul className="divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-[var(--color-cream-50)]">
               {items.map((item) => {
                 const enMaximo = LIMITAR_POR_STOCK && item.cantidad >= item.stock;
@@ -149,8 +200,8 @@ export default function CarritoPage() {
             </div>
 
             <div className="mt-6 space-y-3">
-              <Button onClick={() => setPaso("datos")} className="w-full">
-                Enviar pedido por WhatsApp
+              <Button onClick={continuarADatos} disabled={validando} className="w-full">
+                {validando ? "Revisando precios y disponibilidad…" : "Enviar pedido por WhatsApp"}
               </Button>
               <p className="text-center text-xs text-[var(--color-ink-soft)]">
                 No hay pago en línea. Completas tus datos de entrega y te contactamos por WhatsApp para

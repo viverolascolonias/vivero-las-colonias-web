@@ -15,7 +15,7 @@
 //   CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... node scripts/nube/publicar-pruebas.mjs [--solo-preparar]
 
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const SALIDA = ".cloudflare/output/v1/workers/default";
@@ -63,78 +63,9 @@ writeFileSync(
   `${importes.join("\n")}\nexport default {\n${mapa.join("\n")}\n};\n`
 );
 
-writeFileSync(
-  join(DESTINO, "bundle/__entrada.js"),
-  `// Generado por scripts/nube/publicar-pruebas.mjs: web + archivos estáticos incluidos.
-import erp from "./index.js";
-import activos from "./__activos.js";
-
-function servir(ruta) {
-  const a = activos[ruta];
-  if (!a) return null;
-  const inmutable = ruta.startsWith("/_next/static/");
-  return new Response(a.datos, {
-    headers: {
-      "Content-Type": a.tipo,
-      "Cache-Control": inmutable ? "public, max-age=31536000, immutable" : "public, max-age=3600",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
-}
-// Sustituto del binding ASSETS (archivos de public/).
-const ASSETS = { fetch: async (req) => servir(new URL(typeof req === "string" ? req : req.url).pathname) ?? new Response("No encontrado", { status: 404 }) };
-globalThis.__vlcActivos = ASSETS;
-
-// /_next/image: el optimizador de vinext solo lee archivos estáticos, pero las
-// fotos (/images/...) las sirve la propia web desde KV / ERP. Se obtienen
-// internamente y se redimensionan con Cloudflare Images (binding IMAGES, plan
-// gratuito: 5.000 transformaciones únicas/mes). Si falla o se agota el cupo,
-// se entrega la foto original: la web nunca queda sin imágenes.
-const ANCHOS = new Set([16, 32, 48, 64, 96, 128, 256, 384, 640, 750, 828, 1080, 1200, 1920, 2048, 3840]);
-async function optimizarImagen(req, env, ctx) {
-  const u = new URL(req.url);
-  const src = u.searchParams.get("url") ?? "";
-  const w = Number(u.searchParams.get("w"));
-  const q = Math.min(100, Math.max(1, Number(u.searchParams.get("q")) || 75));
-  if (!src.startsWith("/") || src.startsWith("//") || !ANCHOS.has(w)) return new Response("Solicitud no válida", { status: 400 });
-  const origen = new URL(src, u.origin);
-  const fuente = servir(origen.pathname) ?? (await erp.fetch(new Request(origen, { headers: { Accept: "image/*" } }), { ...env, ASSETS }, ctx));
-  const tipo = fuente.headers.get("content-type") ?? "";
-  if (!fuente.ok || !fuente.body || !/^image\\/(jpeg|png|webp|gif|avif)/.test(tipo)) return new Response("No es una imagen válida", { status: 400 });
-  const comun = { "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "script-src 'none'; frame-src 'none'; sandbox;", Vary: "Accept" };
-  const datos = await fuente.arrayBuffer();
-  if (env.IMAGES && tipo !== "image/gif") {
-    try {
-      const formato = /image\\/webp/.test(req.headers.get("accept") ?? "") ? "image/webp" : "image/jpeg";
-      const r = (await env.IMAGES.input(new Blob([datos]).stream()).transform({ width: w, fit: "scale-down" }).output({ format: formato, quality: q })).response();
-      if (r.ok) return new Response(r.body, { headers: { ...comun, "Content-Type": formato } });
-    } catch (e) {
-      console.error("Imagen sin optimizar:", e?.message ?? e);
-    }
-  }
-  return new Response(datos, { headers: { ...comun, "Content-Type": tipo } });
-}
-
-export default {
-  ...erp,
-  async fetch(req, env, ctx) {
-    const ruta = new URL(req.url).pathname;
-    if (req.method === "GET" || req.method === "HEAD") {
-      const r = servir(ruta);
-      if (r) return r;
-      if (ruta === "/_next/image") return optimizarImagen(req, env, ctx);
-    }
-    return erp.fetch(req, { ...env, ASSETS }, ctx);
-  },
-  // Cada 5 minutos: refresca el catálogo del ERP, guarda la copia "último
-  // válido" y completa la copia de fotos en KV (aunque nadie visite la web).
-  async scheduled(_evento, env, ctx) {
-    const r = await erp.fetch(new Request("https://interno/api/estado-catalogo"), { ...env, ASSETS }, ctx);
-    console.log("Sincronización programada:", r.status, await r.text());
-  },
-};
-`
-);
+// Punto de entrada: archivos estáticos, /_next/image, caché de páginas,
+// no indexación en pruebas y tarea programada (ver scripts/nube/entrada-worker.js).
+copyFileSync("scripts/nube/entrada-worker.js", join(DESTINO, "bundle/__entrada.js"));
 
 writeFileSync(
   join(DESTINO, "wrangler.jsonc"),

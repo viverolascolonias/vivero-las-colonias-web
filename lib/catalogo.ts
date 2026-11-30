@@ -1,21 +1,27 @@
 // Fuente del catálogo de la web: el ERP de Vivero Las Colonias.
 //
 // La web LEE el catálogo público del ERP (solo lectura, sin datos privados):
-//   GET <CATALOGO_URL>/api/catalogo-publico
+//   GET <CATALOGO_URL>/api/catalogo-publico   (con ETag: si no cambió → 304)
 // y lo guarda como "último catálogo válido" en su propio Workers KV.
 //
 // Quién consulta al ERP: la TAREA PROGRAMADA de la web (cada 5 minutos, vía
-// /api/estado-catalogo). Las visitas leen la copia en KV, así la carga sobre
-// el ERP no depende del tráfico (límites gratuitos de D1/KV). Orden:
-//   1. Copia en KV revisada contra el ERP hace menos de 15 min → origen "erp".
-//   2. Si está vieja (la tarea no corre): se consulta al ERP directamente.
-//   3. Si el ERP no responde o la respuesta no es válida: la última copia
-//      válida en KV, aunque sea vieja → origen "copia-kv".
-//   4. Si tampoco existe: el catálogo incluido en el código
-//      (data/productos.json + data/categorias-botanicas.json) → "incluido".
-// Así la web sigue funcionando aunque el ERP esté caído. Caché en memoria de
-// cada instancia: 2 minutos (1 minuto si el ERP falló). Un cambio en el ERP
-// se ve en la web en menos de ~10 minutos.
+// /api/estado-catalogo → sincronizarConErp()). Las visitas leen la copia de KV
+// (caché en memoria de 2 min), así la carga sobre el ERP no depende del tráfico.
+//
+// Escrituras en KV (gratis: 1.000/día): SOLO cuando algo cambió.
+//   - catálogo: al cambiar su contenido (ETag distinto);
+//   - fotos: solo las nuevas o cambiadas (copiarFotosPendientes);
+//   - estado de la sincronización: solo al pasar de OK a error o viceversa.
+//
+// Antes de reemplazar la copia válida, el catálogo nuevo se VALIDA (estructura,
+// tipos, slugs únicos, sin campos privados) y se compara con la copia: si
+// desaparece más de la mitad de los productos de golpe, se retiene y solo se
+// acepta si el ERP lo confirma en 3 revisiones seguidas (~15 min). Un error
+// del ERP nunca deja la web sin productos.
+//
+// Orden al cargar: copia en KV → (si no hay copia) ERP directo → catálogo
+// incluido en el código (data/*.json). Un cambio en el ERP se ve en la web en
+// menos de ~10 minutos.
 //
 // La web NUNCA recibe clientes, ventas, costos, márgenes, precios especiales
 // ni cantidades de inventario: el ERP no los publica.
@@ -33,30 +39,45 @@ const entorno = () => env as unknown as Entorno;
  * HTTP a otro Worker de la misma cuenta en workers.dev (error 1042), así que
  * se usa el "service binding" ERP (gratis, sin pasar por Internet) y, si no
  * existe (por ejemplo en desarrollo local), un fetch normal a CATALOGO_URL. */
-export function pedirAlErp(ruta: string, espera: number): Promise<Response> | null {
+export function pedirAlErp(ruta: string, espera: number, cabeceras: Record<string, string> = {}): Promise<Response> | null {
   const { CATALOGO_URL: base, ERP } = entorno();
   if (!base) return null;
   const url = `${base.replace(/\/$/, "")}${ruta}`;
-  const init = { signal: AbortSignal.timeout(espera), headers: { Accept: "application/json, image/*" } };
+  const init = { signal: AbortSignal.timeout(espera), headers: { Accept: "application/json, image/*", ...cabeceras } };
   return ERP ? ERP.fetch(url, init) : fetch(url, init);
 }
 
 export type OrigenCatalogo = "erp" | "copia-kv" | "incluido";
+/** Producto retirado: la web redirige (301) su URL antigua. */
+export type Descontinuado = {
+  slug: string;
+  carpeta: "rosales" | "plantas";
+  nombre: string;
+  subcategoria: string | null;
+  redireccion: string | null;
+};
 export type Catalogo = {
   productos: Producto[];
   categoriasBotanicas: CategoriaBotanica[];
   preciosMayoristas: PreciosMayoristas;
   /** "images/<carpeta>/<archivo>" → versión de la foto (para refrescar cachés). */
   imagenes: Record<string, { version: number }>;
+  descontinuados: Descontinuado[];
   origen: OrigenCatalogo;
   generado: string;
+  /** Huella del contenido: cambia solo si cambia el catálogo (clave de caché). */
+  version: string;
 };
 
 const CLAVE_KV = "catalogo/ultimo-valido";
+const CLAVE_ESTADO = "catalogo/estado-sync";
+const CLAVE_PENDIENTE = "catalogo/pendiente";
 const DURACION_MS = 2 * 60_000;
-const COPIA_VIGENTE_MS = 15 * 60_000;
-type MetaCopia = { revisado: number; huella: string };
 const ESPERA_ERP_MS = 4_000;
+const CONFIRMACIONES_CAMBIO_MASIVO = 3;
+type MetaCopia = { huella: string; guardado: number };
+type EstadoSync = { ok: boolean; desde: string; detalle?: string };
+type Pendiente = { huella: string; vistas: number; desde: string; motivo: string };
 
 /** La web no recibe inventario: `stock` queda en 0 solo para compatibilidad
  * de tipos (se usa únicamente si LIMITAR_POR_STOCK se activa en el futuro). */
@@ -70,28 +91,70 @@ function incluido(): Catalogo {
     categoriasBotanicas: categoriasIncluidas as CategoriaBotanica[],
     preciosMayoristas: PRECIOS_MAYORISTAS_POR_DEFECTO,
     imagenes: {},
+    descontinuados: [],
     origen: "incluido",
     generado: "2026-11-04T17:28:33Z",
+    version: "incluido-2026-11-04",
   };
 }
 
-/** Validación estricta antes de aceptar un catálogo como "válido". */
-function validar(c: unknown): c is Omit<Catalogo, "origen"> & { version: number } {
+const CATEGORIAS = new Set(["Rosal", "Ornamental", "Arbol", "Arbusto", "Interior", "Otra"]);
+const CAMPOS_PRIVADOS = ["stockActual", "costoUnitario", "margen", "rut", "telefono", "email", "clienteId", "precioEspecial", "estadoWeb"];
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const esPrecio = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+
+/** Validación estricta. Devuelve el motivo del rechazo, o null si es válido. */
+export function validarCatalogo(c: unknown): string | null {
   const x = c as Record<string, unknown>;
-  if (!x || x.version !== 1 || !Array.isArray(x.productos) || x.productos.length === 0) return false;
-  if (!Array.isArray(x.categoriasBotanicas) || typeof x.imagenes !== "object" || x.imagenes === null) return false;
-  const camposPrivados = ["stockActual", "costoUnitario", "margen", "rut", "telefono", "email", "clienteId"];
-  return (x.productos as Record<string, unknown>[]).every(
-    (p) =>
-      typeof p.id === "string" &&
-      typeof p.slug === "string" &&
-      /^[a-z0-9-]+$/.test(p.slug) &&
-      typeof p.nombre === "string" &&
-      typeof p.categoria === "string" &&
-      (p.precio === null || typeof p.precio === "number") &&
-      !camposPrivados.some((k) => k in p)
-  );
+  if (!x || typeof x !== "object") return "no es un objeto";
+  if (x.version !== 1) return "versión de formato desconocida";
+  if (typeof x.generado !== "string") return "sin fecha de generación";
+  if (!Array.isArray(x.productos) || x.productos.length === 0) return "sin productos";
+  const slugs = new Set<string>();
+  for (const p of x.productos as Record<string, unknown>[]) {
+    const id = `producto ${String(p?.slug ?? p?.id ?? "?")}`;
+    if (!p || typeof p !== "object") return "producto inválido";
+    if (typeof p.id !== "string" || !p.id) return `${id}: sin id`;
+    if (typeof p.slug !== "string" || !SLUG.test(p.slug)) return `${id}: slug inválido`;
+    if (slugs.has(p.slug)) return `${id}: slug repetido`;
+    slugs.add(p.slug);
+    if (typeof p.nombre !== "string" || !p.nombre.trim()) return `${id}: sin nombre`;
+    if (typeof p.categoria !== "string" || !CATEGORIAS.has(p.categoria)) return `${id}: categoría desconocida`;
+    if (p.subcategoria !== null && p.subcategoria !== undefined && typeof p.subcategoria !== "string") return `${id}: subcategoría inválida`;
+    if (p.precio !== null && !esPrecio(p.precio)) return `${id}: precio inválido`;
+    if (typeof p.disponible !== "boolean") return `${id}: disponibilidad inválida`;
+    if (!Array.isArray(p.escalasPrecio)) return `${id}: escalas inválidas`;
+    for (const e of p.escalasPrecio as Record<string, unknown>[]) {
+      if (!Number.isInteger(e?.cantidadMinima) || (e.cantidadMinima as number) < 1 || !esPrecio(e.precio)) return `${id}: escala inválida`;
+    }
+    const privado = CAMPOS_PRIVADOS.find((k) => k in p);
+    if (privado) return `${id}: trae un campo privado (${privado})`;
+  }
+  if (!Array.isArray(x.categoriasBotanicas)) return "categorías botánicas inválidas";
+  for (const cb of x.categoriasBotanicas as Record<string, unknown>[]) {
+    if (typeof cb?.slug !== "string" || typeof cb?.label !== "string") return "categoría botánica inválida";
+  }
+  if (!x.imagenes || typeof x.imagenes !== "object" || Array.isArray(x.imagenes)) return "imágenes inválidas";
+  for (const [ruta, img] of Object.entries(x.imagenes as Record<string, unknown>)) {
+    if (!/^images\/(rosales|plantas)\/[A-Za-z0-9_.-]+$/.test(ruta) || ruta.includes("..")) return `imagen con ruta inválida (${ruta})`;
+    if (typeof (img as { version?: unknown })?.version !== "number") return `imagen sin versión (${ruta})`;
+  }
+  const m = x.preciosMayoristas as Record<string, unknown> | null | undefined;
+  if (m !== null && m !== undefined && (!esPrecio(m.mayorista50) || !esPrecio(m.mayorista100))) return "precios mayoristas inválidos";
+  if (x.descontinuados !== undefined) {
+    if (!Array.isArray(x.descontinuados)) return "descontinuados inválidos";
+    for (const d of x.descontinuados as Record<string, unknown>[]) {
+      if (typeof d?.slug !== "string" || !SLUG.test(d.slug) || (d.carpeta !== "rosales" && d.carpeta !== "plantas")) return "descontinuado inválido";
+      if (slugs.has(d.slug)) return `"${d.slug}" figura publicado y descontinuado a la vez`;
+      if (d.redireccion !== null && d.redireccion !== undefined && (typeof d.redireccion !== "string" || !/^\/[a-z0-9/-]*$/.test(d.redireccion))) {
+        return `redirección inválida para ${d.slug}`;
+      }
+    }
+  }
+  return null;
 }
+
+type Datos = Omit<Catalogo, "origen" | "version" | "descontinuados"> & { descontinuados?: Descontinuado[] };
 
 let actual: Catalogo = incluido();
 let vence = 0;
@@ -102,8 +165,9 @@ export function catalogoActual(): Catalogo {
   return actual;
 }
 
-function aplicar(c: Catalogo): Catalogo {
+function aplicar(c: Catalogo, duracion = DURACION_MS): Catalogo {
   actual = c;
+  vence = Date.now() + duracion;
   establecerPreciosMayoristas(c.preciosMayoristas);
   return c;
 }
@@ -113,58 +177,136 @@ async function huella(texto: string): Promise<string> {
   return [...h].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function armar(datos: Omit<Catalogo, "origen">, origen: OrigenCatalogo): Catalogo {
+function armar(datos: Datos, origen: OrigenCatalogo, version: string): Catalogo {
   return {
     productos: normalizarProductos(datos.productos),
     categoriasBotanicas: datos.categoriasBotanicas,
     preciosMayoristas: datos.preciosMayoristas ?? PRECIOS_MAYORISTAS_POR_DEFECTO,
     imagenes: datos.imagenes,
+    descontinuados: datos.descontinuados ?? [],
     origen,
     generado: datos.generado,
+    version,
   };
 }
 
-async function desdeErp(): Promise<Catalogo | null> {
+/** Guarda el estado de la sincronización SOLO si cambió (OK ↔ error). */
+async function registrarEstado(kv: KVNamespace, ok: boolean, detalle?: string): Promise<void> {
+  const previo = (await kv.get<EstadoSync>(CLAVE_ESTADO, "json").catch(() => null)) ?? null;
+  if (previo && previo.ok === ok) return;
+  await kv.put(CLAVE_ESTADO, JSON.stringify({ ok, desde: new Date().toISOString(), detalle } satisfies EstadoSync));
+}
+
+export type ResultadoSync = {
+  resultado: "sin-cambios" | "actualizado" | "retenido" | "rechazado" | "sin-conexion";
+  detalle?: string;
+  productos?: number;
+  cambios?: { nuevos: string[]; modificados: string[]; retirados: string[] };
+};
+
+function diferencias(antes: Datos | null, despues: Datos): ResultadoSync["cambios"] {
+  const a = new Map((antes?.productos ?? []).map((p) => [p.slug, JSON.stringify(p)]));
+  const d = new Map(despues.productos.map((p) => [p.slug, JSON.stringify(p)]));
+  return {
+    nuevos: [...d.keys()].filter((s) => !a.has(s)),
+    modificados: [...d.keys()].filter((s) => a.has(s) && a.get(s) !== d.get(s)),
+    retirados: [...a.keys()].filter((s) => !d.has(s)),
+  };
+}
+
+/** La ejecuta la tarea programada: consulta el ERP y, si el catálogo cambió y
+ * es válido, reemplaza la copia en KV. Nunca deja la web sin productos. */
+export async function sincronizarConErp(): Promise<ResultadoSync> {
+  const kv = entorno().ARCHIVOS;
+  const previa = kv ? await kv.getWithMetadata<unknown, MetaCopia>(CLAVE_KV, "json").catch(() => null) : null;
+  const datosPrevios = previa?.value && !validarCatalogo(previa.value) ? (previa.value as Datos) : null;
+  const huellaPrevia = datosPrevios ? previa?.metadata?.huella : undefined;
+
+  let r: Response | null = null;
   try {
-    const r = await pedirAlErp("/api/catalogo-publico", ESPERA_ERP_MS);
-    if (!r || !r.ok) return null;
-    const texto = await r.text();
-    const datos = JSON.parse(texto);
-    if (!validar(datos)) return null;
-    // Guarda la copia "último válido" (con la hora de revisión). Se reescribe
-    // si cambió el contenido o cada ≥4 min para marcarla vigente; con la tarea
-    // cada 5 min son ~290 escrituras/día (KV gratis: 1.000/día).
-    const kv = entorno().ARCHIVOS;
-    if (kv) {
-      const { generado: _g, ...contenido } = datos;
-      const h = await huella(JSON.stringify(contenido));
-      const previa = (await kv.getWithMetadata<MetaCopia>(CLAVE_KV, "stream").then((x) => {
-        x.value?.cancel().catch(() => {});
-        return x.metadata;
-      })) ?? null;
-      if (!previa || previa.huella !== h || Date.now() - previa.revisado > 4 * 60_000) {
-        await kv.put(CLAVE_KV, texto, { metadata: { revisado: Date.now(), huella: h } satisfies MetaCopia });
-      }
+    r = await pedirAlErp("/api/catalogo-publico", ESPERA_ERP_MS, huellaPrevia ? { "If-None-Match": `"${huellaPrevia}"` } : {});
+  } catch (e) {
+    r = null;
+    if (kv) await registrarEstado(kv, false, e instanceof Error ? e.message : "sin respuesta");
+  }
+  if (r?.status === 304 && datosPrevios && huellaPrevia) {
+    if (kv) await registrarEstado(kv, true);
+    if (actual.version !== huellaPrevia) aplicar(armar(datosPrevios, "erp", huellaPrevia));
+    return { resultado: "sin-cambios", productos: datosPrevios.productos.length };
+  }
+  if (!r || !r.ok) {
+    if (kv && r) await registrarEstado(kv, false, `ERP respondió ${r.status}`);
+    return { resultado: "sin-conexion", detalle: r ? `ERP respondió ${r.status}` : "ERP sin respuesta" };
+  }
+
+  let texto: string, datos: unknown;
+  try {
+    texto = await r.text();
+    datos = JSON.parse(texto);
+  } catch {
+    if (kv) await registrarEstado(kv, false, "respuesta no es JSON");
+    return { resultado: "rechazado", detalle: "la respuesta del ERP no es JSON válido" };
+  }
+  const motivo = validarCatalogo(datos);
+  if (motivo) {
+    if (kv) await registrarEstado(kv, false, `catálogo rechazado: ${motivo}`);
+    return { resultado: "rechazado", detalle: motivo };
+  }
+  const nuevo = datos as Datos;
+  const etag = r.headers.get("ETag")?.replace(/^W\//, "").replace(/"/g, "");
+  const h = etag || (await huella(JSON.stringify({ ...nuevo, generado: "" })));
+  if (kv) await registrarEstado(kv, true);
+  if (h === huellaPrevia && datosPrevios) {
+    if (actual.version !== h) aplicar(armar(datosPrevios, "erp", h));
+    return { resultado: "sin-cambios", productos: datosPrevios.productos.length };
+  }
+
+  // Protección ante un cambio masivo (p. ej. un error que desactiva todo): si
+  // desaparece más de la mitad de los productos se exige confirmación.
+  if (kv && datosPrevios && datosPrevios.productos.length >= 10 && nuevo.productos.length < datosPrevios.productos.length * 0.5) {
+    const p = (await kv.get<Pendiente>(CLAVE_PENDIENTE, "json").catch(() => null)) ?? null;
+    const vistas = p?.huella === h ? p.vistas + 1 : 1;
+    if (vistas < CONFIRMACIONES_CAMBIO_MASIVO) {
+      const motivoRet = `de ${datosPrevios.productos.length} a ${nuevo.productos.length} productos`;
+      await kv.put(CLAVE_PENDIENTE, JSON.stringify({ huella: h, vistas, desde: p?.huella === h ? p.desde : new Date().toISOString(), motivo: motivoRet } satisfies Pendiente));
+      return { resultado: "retenido", detalle: `cambio masivo (${motivoRet}); confirmación ${vistas}/${CONFIRMACIONES_CAMBIO_MASIVO}` };
     }
-    return armar(datos, "erp");
+    await kv.delete(CLAVE_PENDIENTE);
+  }
+
+  const cambios = diferencias(datosPrevios, nuevo);
+  if (kv) await kv.put(CLAVE_KV, texto, { metadata: { huella: h, guardado: Date.now() } satisfies MetaCopia });
+  aplicar(armar(nuevo, "erp", h));
+  return { resultado: "actualizado", productos: nuevo.productos.length, cambios };
+}
+
+/** Copia en KV (la que leen las visitas). */
+async function desdeCopia(): Promise<Catalogo | null> {
+  try {
+    const kv = entorno().ARCHIVOS;
+    if (!kv) return null;
+    const [copia, estado] = await Promise.all([
+      kv.getWithMetadata<unknown, MetaCopia>(CLAVE_KV, "json"),
+      kv.get<EstadoSync>(CLAVE_ESTADO, "json").catch(() => null),
+    ]);
+    if (validarCatalogo(copia.value)) return null;
+    const datos = copia.value as Datos;
+    const version = copia.metadata?.huella ?? (await huella(JSON.stringify({ ...datos, generado: "" })));
+    return armar(datos, estado && !estado.ok ? "copia-kv" : "erp", version);
   } catch {
     return null;
   }
 }
 
-/** Copia en KV. Con `soloVigente`, solo si se revisó contra el ERP hace < 15 min. */
-async function desdeCopia(soloVigente: boolean): Promise<Catalogo | null> {
-  try {
-    const kv = entorno().ARCHIVOS;
-    if (!kv) return null;
-    const { value: datos, metadata } = await kv.getWithMetadata<unknown, MetaCopia>(CLAVE_KV, "json");
-    if (!validar(datos)) return null;
-    const vigente = !!metadata && Date.now() - metadata.revisado < COPIA_VIGENTE_MS;
-    if (soloVigente && !vigente) return null;
-    return armar(datos, vigente ? "erp" : "copia-kv");
-  } catch {
-    return null;
-  }
+/** Estado de la última sincronización (diagnóstico). */
+export async function estadoSincronizacion(): Promise<{ estado: EstadoSync | null; pendiente: Pendiente | null }> {
+  const kv = entorno().ARCHIVOS;
+  if (!kv) return { estado: null, pendiente: null };
+  const [estado, pendiente] = await Promise.all([
+    kv.get<EstadoSync>(CLAVE_ESTADO, "json").catch(() => null),
+    kv.get<Pendiente>(CLAVE_PENDIENTE, "json").catch(() => null),
+  ]);
+  return { estado, pendiente };
 }
 
 // --- Copia anticipada de fotos -------------------------------------------
@@ -201,7 +343,7 @@ export async function copiarFotosPendientes(c: Catalogo): Promise<number> {
   if (!kv) return 0;
   const objetivo = Object.fromEntries(Object.entries(c.imagenes).map(([r, i]) => [r, String(i.version)]));
   const firma = JSON.stringify(objetivo);
-  if (c.origen !== "erp" || firma === fotosAlDia) return 0;
+  if (c.origen === "incluido" || firma === fotosAlDia) return 0;
   const copiadas = ((await kv.get(CLAVE_FOTOS, "json")) ?? {}) as Record<string, string>;
   const pendientes = Object.keys(objetivo).filter((r) => copiadas[r] !== objetivo[r]);
   for (const ruta of pendientes.slice(0, MAX_FOTOS_POR_VEZ)) {
@@ -212,23 +354,27 @@ export async function copiarFotosPendientes(c: Catalogo): Promise<number> {
   return Math.max(0, pendientes.length - MAX_FOTOS_POR_VEZ);
 }
 
-/** Carga (o reutiliza) el catálogo. Nunca falla: en el peor caso, el incluido.
- * `consultarErp`: lo usa la tarea programada para revisar el ERP siempre. */
-export async function cargarCatalogo(opciones: { consultarErp?: boolean } = {}): Promise<Catalogo> {
-  if (!opciones.consultarErp && Date.now() < vence) return actual;
-  const tarea = async () => {
-    const c =
-      (opciones.consultarErp ? null : await desdeCopia(true)) ??
-      (await desdeErp()) ??
-      (await desdeCopia(false)) ??
-      incluido();
-    // Si el ERP falló, se reintenta antes (1 minuto).
-    vence = Date.now() + (c.origen === "erp" ? DURACION_MS : 60_000);
-    return aplicar(c);
-  };
-  if (opciones.consultarErp) return tarea();
-  cargando ??= tarea().finally(() => {
+/** Carga (o reutiliza) el catálogo para una visita. Nunca falla: en el peor
+ * caso, el incluido. */
+export async function cargarCatalogo(): Promise<Catalogo> {
+  if (Date.now() < vence) return actual;
+  cargando ??= (async () => {
+    const copia = await desdeCopia();
+    if (copia) return aplicar(copia);
+    // Sin copia (primer arranque): se consulta el ERP directamente.
+    const r = await sincronizarConErp().catch(() => null);
+    if (r && (r.resultado === "actualizado" || r.resultado === "sin-cambios") && actual.origen === "erp") return actual;
+    return aplicar(incluido(), 60_000); // se reintenta en 1 minuto
+  })().finally(() => {
     cargando = null;
   });
   return cargando;
 }
+
+// La caché de páginas del Worker (scripts/nube/publicar-pruebas.mjs) usa la
+// versión del catálogo como parte de la clave: así una página guardada nunca
+// sobrevive a un cambio del catálogo.
+(globalThis as Record<string, unknown>).__vlcCatalogo = {
+  cargar: async () => (await cargarCatalogo()).version,
+  version: () => actual.version,
+};

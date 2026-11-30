@@ -5,7 +5,7 @@
 // alcance por ahora. Persiste en localStorage solo para que la revisión
 // visual se sienta completa (agregar, cambiar cantidad, quitar).
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { LIMITAR_POR_STOCK } from "@/lib/config";
 import { establecerPreciosMayoristas, resolverPrecioUnitario, type PreciosMayoristas } from "@/lib/precios";
 
@@ -42,6 +42,12 @@ export type ItemCarrito = {
   cantidad: number;
 };
 
+/** Un ajuste hecho al revalidar el carrito contra el catálogo vigente. */
+export type CambioCarrito =
+  | { tipo: "precio"; nombre: string; antes: number | null; ahora: number | null }
+  | { tipo: "no-disponible"; nombre: string }
+  | { tipo: "mayoristas" };
+
 type CarritoContextValue = {
   items: ItemCarrito[];
   agregarItem: (item: Omit<ItemCarrito, "cantidad">, cantidad?: number) => void;
@@ -50,6 +56,11 @@ type CarritoContextValue = {
   vaciar: () => void;
   cantidadTotal: number;
   totalEstimado: number;
+  /** Consulta precios y disponibilidad vigentes y ajusta el carrito. Devuelve
+   * los cambios aplicados ([] si no hubo) o null si no se pudo consultar. */
+  revalidar: () => Promise<CambioCarrito[] | null>;
+  /** Momento (ms) de la última revalidación exitosa. */
+  ultimaValidacion: () => number;
 };
 
 const CarritoContext = createContext<CarritoContextValue | null>(null);
@@ -57,10 +68,15 @@ const CarritoContext = createContext<CarritoContextValue | null>(null);
 const STORAGE_KEY = "vlc-carrito";
 
 export function CarritoProvider({ children, catalogo }: { children: React.ReactNode; catalogo: CatalogoCarrito }) {
-  establecerPreciosMayoristas(catalogo.preciosMayoristas);
-  const PRECIO_VIGENTE = useMemo(() => new Map(Object.entries(catalogo.preciosVigentes)), [catalogo.preciosVigentes]);
-  const SOLICITABLES = useMemo(() => new Set(catalogo.solicitables), [catalogo.solicitables]);
+  // El catálogo del servidor puede refrescarse con revalidar() sin recargar la página.
+  const [vigente, setVigente] = useState<CatalogoCarrito>(catalogo);
+  establecerPreciosMayoristas(vigente.preciosMayoristas);
+  const PRECIO_VIGENTE = useMemo(() => new Map(Object.entries(vigente.preciosVigentes)), [vigente.preciosVigentes]);
+  const SOLICITABLES = useMemo(() => new Set(vigente.solicitables), [vigente.solicitables]);
   const [items, setItems] = useState<ItemCarrito[]>([]);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const validado = useRef(0);
   const [hidratado, setHidratado] = useState(false);
 
   useEffect(() => {
@@ -111,20 +127,68 @@ export function CarritoProvider({ children, catalogo }: { children: React.ReactN
     setItems([]);
   }
 
+  async function revalidar(): Promise<CambioCarrito[] | null> {
+    let nuevo: CatalogoCarrito;
+    try {
+      const r = await fetch("/api/carrito", { cache: "no-store" });
+      if (!r.ok) return null;
+      nuevo = (await r.json()) as CatalogoCarrito;
+      if (!nuevo || typeof nuevo.preciosVigentes !== "object" || !Array.isArray(nuevo.solicitables)) return null;
+    } catch {
+      return null;
+    }
+    const precios = new Map(Object.entries(nuevo.preciosVigentes));
+    const solicitables = new Set(nuevo.solicitables);
+    const cambios: CambioCarrito[] = [];
+    const ajustados: ItemCarrito[] = [];
+    for (const i of itemsRef.current) {
+      if (!solicitables.has(i.productoId)) {
+        cambios.push({ tipo: "no-disponible", nombre: nombreItem(i) });
+        continue;
+      }
+      const ahora = precios.has(i.productoId) ? precios.get(i.productoId)! : i.precio;
+      if (ahora !== i.precio) cambios.push({ tipo: "precio", nombre: nombreItem(i), antes: i.precio, ahora });
+      ajustados.push({ ...i, precio: ahora });
+    }
+    const m0 = vigente.preciosMayoristas, m1 = nuevo.preciosMayoristas;
+    const hayArbustivaBaja = ajustados.some((i) => i.subcategoria === "Arbustiva baja");
+    if (hayArbustivaBaja && JSON.stringify(m0) !== JSON.stringify(m1)) cambios.push({ tipo: "mayoristas" });
+    establecerPreciosMayoristas(nuevo.preciosMayoristas);
+    setVigente(nuevo);
+    if (cambios.length) setItems(ajustados);
+    validado.current = Date.now();
+    return cambios;
+  }
+
   const cantidadTotal = useMemo(() => items.reduce((acc, i) => acc + i.cantidad, 0), [items]);
   const totalEstimado = useMemo(
     () =>
       items.reduce((acc, i) => acc + (resolverPrecioUnitario(i, i.cantidad).precio ?? 0) * i.cantidad, 0),
-    [items]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `vigente` cambia los precios mayoristas
+    [items, vigente]
   );
 
   return (
     <CarritoContext.Provider
-      value={{ items, agregarItem, actualizarCantidad, quitarItem, vaciar, cantidadTotal, totalEstimado }}
+      value={{
+        items,
+        agregarItem,
+        actualizarCantidad,
+        quitarItem,
+        vaciar,
+        cantidadTotal,
+        totalEstimado,
+        revalidar,
+        ultimaValidacion: () => validado.current,
+      }}
     >
       {children}
     </CarritoContext.Provider>
   );
+}
+
+function nombreItem(i: ItemCarrito): string {
+  return i.subcategoria ? `${i.nombre} (${i.subcategoria})` : i.nombre;
 }
 
 export function useCarrito() {

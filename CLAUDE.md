@@ -60,18 +60,60 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
 ## Sincronización ERP → web (opción A, solo lectura)
 
 - ERP: `GET /api/catalogo-publico` (lista blanca, sin stock; replica exactamente
-  `scripts/sync-erp-catalog.mjs` del Mac salvo `stock`) y
-  `/api/catalogo-publico/imagen/(rosales|plantas)/<archivo>` (solo fotos publicadas).
-- Web: `lib/catalogo.ts`. La TAREA PROGRAMADA (cada 5 min, llama internamente a
-  `/api/estado-catalogo` con host "interno") consulta el ERP, guarda la copia en
-  KV y copia fotos nuevas/cambiadas (máx. 15 por ejecución). Las visitas leen la
-  copia de KV (caché en memoria 2 min), así el tráfico no carga al ERP.
-  Orden: copia revisada <15 min ("erp") → ERP directo → copia vieja
-  ("copia-kv") → catálogo incluido `data/*.json` ("incluido").
-- Diagnóstico público sin datos privados: `/api/estado-catalogo`.
-- Medido: un cambio en el ERP de pruebas se vio en la web en 4 min 19 s.
+  `scripts/sync-erp-catalog.mjs` del Mac salvo `stock`; con ETag → 304 si no
+  cambió) y `/api/catalogo-publico/imagen/(rosales|plantas)/<archivo>`.
+- Web: `lib/catalogo.ts`. La TAREA PROGRAMADA (cada 5 min; el Worker llama a
+  `/api/estado-catalogo` con host "interno") ejecuta `sincronizarConErp()`:
+  If-None-Match → 304 = nada que hacer; si cambió, VALIDA (`validarCatalogo`:
+  tipos, slugs únicos, categorías, precios, rutas de fotos, sin campos
+  privados) y, si desaparece >50 % de los productos, lo RETIENE hasta 3
+  revisiones seguidas iguales (`catalogo/pendiente`). Solo entonces reemplaza
+  `catalogo/ultimo-valido`. Escrituras KV solo con cambios (catálogo, fotos,
+  y `catalogo/estado-sync` solo al pasar de OK a error o viceversa).
+- Visitas: leen la copia de KV (memoria 2 min). Sin copia → ERP directo →
+  catálogo incluido `data/*.json`. Diagnóstico: `/api/estado-catalogo`.
+- Medido: cambio de precio/estado visible en ~1–5 min (todas las instancias
+  en ≤ ~5 min por memoria + consistencia eventual de KV).
 - `stock` siempre 0 en la web; disponibilidad = campo `disponible` del ERP.
-- El ERP decide qué se publica: productos Inactivos desaparecen (sus URLs dan 404).
+
+## Estados comerciales (los decide el ERP, tabla `web_estado_producto`)
+
+- Disponible: visible y se puede pedir. Agotado: visible (fotos, ficha), sin
+  carrito (`disponible: false`). Descontinuado: fuera del catálogo y del
+  sitemap; su URL responde 301 (`lib/redirecciones.ts`: ruta elegida en el
+  ERP → misma variedad en otra forma → categoría).
+- Sin clasificar: Activo = Disponible; Inactivo = no se publica (404).
+- Las listas manuales `SLUGS_AGOTADOS` / `SLUGS_NO_PUBLICADOS` de lib/config.ts
+  siguen aplicándose además del ERP (propuesto: migrarlas al ERP).
+
+## Carrito y pedido por WhatsApp
+
+- Antes de pedir los datos se llama a `/api/carrito` (precios y disponibilidad
+  vigentes) y `revalidar()` ajusta el carrito; si algo cambió se muestra un
+  aviso y el cliente debe revisar y volver a presionar. Al enviar, si pasaron
+  >2 min se revalida otra vez y se abre WhatsApp en la misma pestaña (Safari
+  bloquea ventanas nuevas tras una espera).
+
+## Caché y CPU (plan Free)
+
+- `scripts/nube/entrada-worker.js` (entrada real del Worker): caché LRU en
+  memoria (32 MB) de HTML/RSC con clave = versión del catálogo + URL +
+  cabeceras Vary de vinext, y de /_next/image optimizadas. Cabecera `X-Cache`.
+  Un cambio de catálogo cambia la versión: nunca se sirven páginas viejas.
+- ERP: el listado de fotos de KV (1.000/día gratis) solo se repite cuando
+  cambia la firma de la BD (`catalogo-publico/versiones-fotos`).
+
+## No indexación de pruebas
+
+- El Worker agrega `X-Robots-Tag: noindex, nofollow, noarchive, noimageindex`
+  a TODA respuesta y `<meta name="robots">` a cada página (HTMLRewriter)
+  cuando ENTORNO≠"produccion". robots.txt de pruebas PERMITE rastrear (si se
+  bloqueara, Google no vería el noindex y podría indexar la URL enlazada).
+
+## Migración de dominio
+
+- Plan completo (DNS en Vercel DNS → zona Cloudflare Free, correo, TLS, SEO,
+  reversión): `docs/MIGRACION-DOMINIO.md`. NO autorizada todavía.
 
 ## Portadas y pendientes
 
@@ -81,7 +123,8 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
   muestra el placeholder de marca. `esFotoDeCatalogo()` las trata como imágenes
   del sitio (no del ERP). No inventarlas: las entrega el dueño.
 - 23 productos publicados el 04-11 hoy están Inactivos en el ERP (22 rosales
-  desactivados el 17-11 y la hortensia blanca el 25-11): en modo ERP no aparecen.
+  desactivados el 17-11 y la hortensia blanca el 25-11), sin clasificar: el
+  dueño decide su estado comercial (lista enviada el 30-11-2026).
 
 ## Pruebas útiles
 
@@ -91,5 +134,5 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
 - Modo "ERP caído": desplegar con `--solo-preparar`, quitar `services` y poner
   CATALOGO_URL inválida en una copia del wrangler.jsonc; luego volver a publicar
   la configuración normal.
-- Workers Free: 10 ms CPU nominal. Medido (instancias calientes): P50 5 ms,
-  P90 30 ms, 0 errores. Si aparecen errores 1102, cachear el HTML renderizado.
+- Workers Free: 10 ms CPU nominal. Con caché de páginas, los aciertos no
+  renderizan (ver informe 30-11-2026 para cifras).
