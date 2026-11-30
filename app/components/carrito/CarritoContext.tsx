@@ -7,19 +7,20 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { LIMITAR_POR_STOCK } from "@/lib/config";
-import { resolverPrecioUnitario } from "@/lib/precios";
-import { getProductos } from "@/lib/productos";
+import { establecerPreciosMayoristas, resolverPrecioUnitario, type PreciosMayoristas } from "@/lib/precios";
 
-/** Precio vigente de cada producto según el catálogo publicado. Se usa al
- * leer un carrito guardado en el navegador, para que un ítem agregado
- * antes de un cambio de precios se muestre y se cobre al precio actual. */
-const PRECIO_VIGENTE = new Map(getProductos().map((p) => [p.id, p.precio] as const));
-
-/** Productos que hoy se pueden solicitar: publicados y no marcados como
- * agotados. Un ítem guardado en el navegador que ya no cumple esto (se
- * agotó o se despublicó) se quita del carrito al cargarlo, para que nunca
- * llegue en un pedido como si estuviera disponible. */
-const SOLICITABLES = new Set(getProductos().filter((p) => p.disponible).map((p) => p.id));
+/** Datos vigentes del catálogo que el servidor entrega al carrito (antes se
+ * leían del JSON incluido; ahora el catálogo viene del ERP y puede cambiar
+ * sin volver a publicar la web):
+ *  - preciosVigentes: precio actual de cada producto, para que un ítem
+ *    guardado antes de un cambio de precios se cobre al precio actual.
+ *  - solicitables: productos publicados y no agotados; un ítem guardado que
+ *    ya no cumple esto se quita del carrito al cargarlo. */
+export type CatalogoCarrito = {
+  preciosVigentes: Record<string, number | null>;
+  solicitables: string[];
+  preciosMayoristas: PreciosMayoristas;
+};
 
 /** Mientras LIMITAR_POR_STOCK esté apagado, ningún producto activo del
  * catálogo queda bloqueado por su stock real (todavía no cargado en el
@@ -55,7 +56,10 @@ const CarritoContext = createContext<CarritoContextValue | null>(null);
 
 const STORAGE_KEY = "vlc-carrito";
 
-export function CarritoProvider({ children }: { children: React.ReactNode }) {
+export function CarritoProvider({ children, catalogo }: { children: React.ReactNode; catalogo: CatalogoCarrito }) {
+  establecerPreciosMayoristas(catalogo.preciosMayoristas);
+  const PRECIO_VIGENTE = useMemo(() => new Map(Object.entries(catalogo.preciosVigentes)), [catalogo.preciosVigentes]);
+  const SOLICITABLES = useMemo(() => new Set(catalogo.solicitables), [catalogo.solicitables]);
   const [items, setItems] = useState<ItemCarrito[]>([]);
   const [hidratado, setHidratado] = useState(false);
 

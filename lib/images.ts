@@ -1,34 +1,47 @@
-import fs from "node:fs";
-import path from "node:path";
+import { catalogoActual } from "@/lib/catalogo";
+import manifiesto from "@/lib/manifiesto-imagenes.json";
 
-// Resuelve imágenes reales servidas desde /public, con el placeholder de
-// marca como único fallback. Solo se puede usar en Server Components (usa
-// `fs`, que no existe en el bundle de cliente) -- los componentes "use
-// client" (ProductoCard, ModalCompraRapida) reciben la ruta ya resuelta
-// como prop desde su padre.
+// Resuelve imágenes reales con el placeholder de marca como único fallback.
+// Solo para Server Components (los "use client" reciben la ruta resuelta).
+//
+// En Cloudflare no hay disco: se consulta
+//  - el catálogo del ERP (fotos de productos: images/rosales|plantas/...), y
+//  - lib/manifiesto-imagenes.json, generado al compilar con las imágenes
+//    propias del sitio (portada, paisajismo, nosotros...) y las fotos del
+//    catálogo incluido de respaldo.
+// Las imágenes se sirven desde app/images/[...ruta]/route.ts.
 const EXTENSIONES = [".jpg", ".jpeg", ".png", ".webp"] as const;
+const DEL_SITIO = manifiesto as Record<string, string>;
+
+/** ¿Es una foto de producto (la manda el ERP)? Las portadas de las tarjetas de
+ * categoría (images/plantas/ornamental|arbol|arbusto|interior|otra, ver
+ * IMAGENES.md) viven en la misma carpeta pero son imágenes propias del sitio. */
+export function esFotoDeCatalogo(ruta: string): boolean {
+  return (
+    /^images\/(rosales|plantas)\//.test(ruta) &&
+    !/^images\/plantas\/(ornamental|arbol|arbusto|interior|otra)(\.[a-z]+)?$/.test(ruta)
+  );
+}
 
 /**
- * Busca en /public un archivo real para `rutaBase` (sin extensión, p. ej.
+ * Busca un archivo real para `rutaBase` (sin extensión, p. ej.
  * "images/rosales/amarilla-boton-arbustiva-baja"), probando .jpg, .jpeg,
- * .png y .webp en ese orden. Devuelve la ruta pública (con extensión) si
- * existe, o `null` si la imagen real todavía no fue subida -- en ese caso
- * el componente que llama debe mostrar el placeholder de marca.
+ * .png y .webp en ese orden. Devuelve la ruta pública con versión, o `null`
+ * si la imagen no existe (el componente muestra el placeholder de marca).
  */
 export function resolverImagenPublica(rutaBase: string): string | null {
+  const c = catalogoActual();
+  const esCatalogo = esFotoDeCatalogo(rutaBase);
   for (const ext of EXTENSIONES) {
-    const rutaDisco = path.join(process.cwd(), "public", `${rutaBase}${ext}`);
-    try {
-      const stat = fs.statSync(rutaDisco);
-      // `npm run sync-erp` reemplaza el archivo (mismo nombre) cuando se
-      // reemplaza una fotografía en el ERP -- sin esto el navegador podría
-      // seguir mostrando la imagen vieja desde caché, ya que la URL no
-      // cambiaría. mtime cambia en cada reemplazo real.
-      return `/${rutaBase}${ext}?v=${Math.round(stat.mtimeMs)}`;
-    } catch {
-      // No existe con esta extensión (o sin acceso al filesystem) --
-      // seguimos probando el resto antes de rendirnos al placeholder.
+    const ruta = `${rutaBase}${ext}`;
+    // Con catálogo del ERP manda el ERP (una foto quitada allá desaparece acá).
+    if (esCatalogo && c.origen !== "incluido") {
+      const img = c.imagenes[ruta];
+      if (img) return `/${ruta}?v=${img.version}`;
+      continue;
     }
+    const v = DEL_SITIO[ruta];
+    if (v !== undefined) return `/${ruta}?v=${v}`;
   }
   return null;
 }

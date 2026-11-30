@@ -1,6 +1,5 @@
-import productosData from "@/data/productos.json";
-import categoriasBotanicasData from "@/data/categorias-botanicas.json";
 import type { CategoriaBotanica, Producto, SubcategoriaRosal } from "@/lib/types";
+import { catalogoActual } from "@/lib/catalogo";
 import { SLUGS_AGOTADOS, SLUGS_NO_PUBLICADOS } from "@/lib/config";
 
 // Capa de datos del catálogo. HOY lee data/productos.json (una fotografía
@@ -11,7 +10,19 @@ import { SLUGS_AGOTADOS, SLUGS_NO_PUBLICADOS } from "@/lib/config";
 
 // Los productos marcados como no publicados (SLUGS_NO_PUBLICADOS) se
 // excluyen acá, en la fuente, así no aparecen en ninguna página.
-const PRODUCTOS = (productosData as Producto[]).filter((p) => !SLUGS_NO_PUBLICADOS.includes(p.slug));
+// El catálogo viene del ERP (lib/catalogo.ts) y puede cambiar sin volver a
+// publicar la web; lo derivado se recalcula solo cuando cambia el catálogo.
+const derivados = new WeakMap<object, { productos: Producto[]; compartidas: Set<string> }>();
+function base() {
+  const c = catalogoActual();
+  let d = derivados.get(c);
+  if (!d) {
+    const productos = c.productos.filter((p) => !SLUGS_NO_PUBLICADOS.includes(p.slug));
+    d = { productos, compartidas: descripcionesCompartidas(productos) };
+    derivados.set(c, d);
+  }
+  return d;
+}
 
 export const SUBCATEGORIAS_ROSAL: SubcategoriaRosal[] = ["Arbustiva baja", "Trepadora", "Medio pie"];
 
@@ -64,14 +75,14 @@ function conDisponibilidadManual(producto: Producto): Producto {
 // detecta acá y se agrega una frase corta y verídica distinguiendo la
 // forma de cultivo, para que cada URL tenga contenido único sin inventar
 // nada sobre la variedad misma.
-const DESCRIPCIONES_COMPARTIDAS = (() => {
+function descripcionesCompartidas(PRODUCTOS: Producto[]): Set<string> {
   const conteo = new Map<string, number>();
   for (const p of PRODUCTOS) {
     if (p.categoria !== "Rosal" || !p.descripcion) continue;
     conteo.set(p.descripcion, (conteo.get(p.descripcion) ?? 0) + 1);
   }
   return new Set(Array.from(conteo.entries()).filter(([, n]) => n > 1).map(([d]) => d));
-})();
+}
 
 // Antes esta función también rellenaba "características" y "cuidados" con
 // un bloque genérico idéntico en las 48 fichas (ninguno de los dos viene
@@ -91,7 +102,7 @@ function conContenidoGenerico(productoOriginal: Producto): Producto {
       `Ficha detallada disponible próximamente.`;
 
   const descripcion =
-    producto.descripcion && producto.subcategoria && DESCRIPCIONES_COMPARTIDAS.has(producto.descripcion)
+    producto.descripcion && producto.subcategoria && base().compartidas.has(producto.descripcion)
       ? `${descripcionBase} En Vivero Las Colonias la cultivamos en su forma ${producto.subcategoria.toLowerCase()}.`
       : descripcionBase;
 
@@ -99,11 +110,11 @@ function conContenidoGenerico(productoOriginal: Producto): Producto {
 }
 
 export function getProductos(): Producto[] {
-  return PRODUCTOS.map(conContenidoGenerico);
+  return base().productos.map(conContenidoGenerico);
 }
 
 export function getProductoBySlug(slug: string): Producto | undefined {
-  const producto = PRODUCTOS.find((p) => p.slug === slug);
+  const producto = base().productos.find((p) => p.slug === slug);
   return producto ? conContenidoGenerico(producto) : undefined;
 }
 
@@ -127,15 +138,17 @@ export function getPlantas(categoria?: Exclude<Producto["categoria"], "Rosal">):
 // en cada producto (categoriasBotanicas). Acá solo se filtra: una planta
 // puede estar en varias categorías sin duplicarse.
 // ---------------------------------------------------------------------
-export const CATEGORIAS_BOTANICAS = categoriasBotanicasData as CategoriaBotanica[];
+export function getCategoriasBotanicas(): CategoriaBotanica[] {
+  return catalogoActual().categoriasBotanicas;
+}
 
 export function getCategoriaBotanica(slug: string | undefined): CategoriaBotanica | undefined {
-  return slug ? CATEGORIAS_BOTANICAS.find((c) => c.slug === slug) : undefined;
+  return slug ? getCategoriasBotanicas().find((c) => c.slug === slug) : undefined;
 }
 
 /** Categorías botánicas que tienen al menos una planta (para no mostrar filtros vacíos). */
 export function getCategoriasBotanicasConPlantas(plantas: Producto[]): (CategoriaBotanica & { cantidad: number })[] {
-  return CATEGORIAS_BOTANICAS.map((c) => ({
+  return getCategoriasBotanicas().map((c) => ({
     ...c,
     cantidad: plantas.filter((p) => p.categoriasBotanicas?.includes(c.slug)).length,
   })).filter((c) => c.cantidad > 0);

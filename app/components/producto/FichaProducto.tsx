@@ -8,7 +8,7 @@ import Disponibilidad from "./Disponibilidad";
 import BotonComprar from "./BotonComprar";
 import WhatsAppButton from "@/app/components/ui/WhatsAppButton";
 import FichaBotanicaSeccion from "./FichaBotanicaSeccion";
-import { CATEGORIAS_BOTANICAS } from "@/lib/productos";
+import { getCategoriasBotanicas } from "@/lib/productos";
 import { formatCLP } from "@/lib/format";
 import { resolverImagenPublica } from "@/lib/images";
 import { productoJsonLd } from "@/lib/seo";
@@ -60,7 +60,7 @@ function FichaBotanica({ producto }: { producto: Producto }) {
 // Categorías automáticas de la ficha botánica (pleno sol, bajo consumo de
 // agua...), enlazadas al catálogo filtrado. Solo plantas con ficha publicada.
 function CategoriasBotanicas({ producto }: { producto: Producto }) {
-  const categorias = CATEGORIAS_BOTANICAS.filter((c) => producto.categoriasBotanicas?.includes(c.slug));
+  const categorias = getCategoriasBotanicas().filter((c) => producto.categoriasBotanicas?.includes(c.slug));
   if (categorias.length === 0) return null;
   return (
     <div className="mt-8 border-t border-[var(--color-border)] pt-6">

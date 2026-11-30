@@ -4,6 +4,8 @@ import "./globals.css";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import { CarritoProvider } from "./components/carrito/CarritoContext";
+import { getProductos } from "@/lib/productos";
+import { catalogoActual } from "@/lib/catalogo";
 import {
   SITE_URL,
   SITE_NAME,
@@ -105,7 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className={`${fraunces.variable} ${inter.variable} antialiased`}>
-        <CarritoProvider>
+        <CarritoProvider catalogo={catalogoCarrito()}>
           <Header />
           <main>{children}</main>
           <Footer />
@@ -113,4 +115,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </body>
     </html>
   );
+}
+
+/** Precios, disponibilidad y precios mayoristas vigentes para el carrito
+ * (solo datos públicos del catálogo). */
+function catalogoCarrito() {
+  const productos = getProductos();
+  return {
+    preciosVigentes: Object.fromEntries(productos.map((p) => [p.id, p.precio])),
+    solicitables: productos.filter((p) => p.disponible).map((p) => p.id),
+    preciosMayoristas: catalogoActual().preciosMayoristas,
+  };
 }
