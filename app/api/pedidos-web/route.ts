@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     const init = { method: "POST", body: cuerpo, headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(8000) };
     const res = ERP ? await ERP.fetch(destino, init) : await fetch(destino, init);
     const json = (await res.json().catch(() => ({}))) as { ok?: boolean; duplicado?: boolean; motivo?: string };
-    return Response.json({ ok: !!json.ok, duplicado: !!json.duplicado, ...(json.ok ? {} : { motivo: json.motivo ?? `ERP ${res.status}` }) }, { status: res.ok ? 200 : 502, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+    return Response.json({ ok: !!json.ok, duplicado: !!json.duplicado, ...(json.ok ? {} : { motivo: res.status === 422 ? json.motivo : "bandeja no disponible por ahora (el pedido igual llega por WhatsApp)" }) }, { status: res.ok ? 200 : 502, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
   } catch (e) {
     console.error("Pedido web no llegó al ERP:", e instanceof Error ? e.name : "error");
     return NO(502, "ERP no respondió");
