@@ -39,6 +39,8 @@ export const AVISO_DISPONIBILIDAD = "Disponibilidad sujeta a confirmación por W
  * Usa el `slug` del producto (visible en la URL, ej. "/rosales/<slug>").
  * Para volver a poner una variedad disponible, sacarla de esta lista.
  */
+// TRASLADADA AL ERP (30-11-2026): solo se aplica al catálogo incluido de
+// respaldo. Para cambiar un estado, usar el ERP → Catálogo web.
 export const SLUGS_AGOTADOS: string[] = [
   "clavel-arbustiva-baja",
   "payaso-arbustiva-baja",
@@ -57,6 +59,8 @@ export const SLUGS_AGOTADOS: string[] = [
  *
  * Usa el `slug` del producto. Para publicar uno, sacarlo de esta lista.
  */
+// TRASLADADA AL ERP (30-11-2026, estado "Oculto"): solo se aplica al
+// catálogo incluido de respaldo. Para cambiarla, usar el ERP → Catálogo web.
 export const SLUGS_NO_PUBLICADOS: string[] = [
   "freedom-trepadora",
   "iceberg-trepadora",

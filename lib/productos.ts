@@ -8,8 +8,12 @@ import { SLUGS_AGOTADOS, SLUGS_NO_PUBLICADOS } from "@/lib/config";
 // implementación (fetch en vez de import) — ningún componente ni página
 // que consuma getProductos()/getProductoBySlug() necesita modificarse.
 
-// Los productos marcados como no publicados (SLUGS_NO_PUBLICADOS) se
-// excluyen acá, en la fuente, así no aparecen en ninguna página.
+// Fuente ÚNICA de estado comercial: el ERP (Disponible / Agotado / Oculto /
+// Descontinuado, tabla web_estado_producto). Las listas manuales de
+// lib/config.ts (SLUGS_NO_PUBLICADOS / SLUGS_AGOTADOS) se trasladaron al ERP
+// el 30-11-2026 y SOLO se aplican al catálogo incluido de respaldo
+// (data/productos.json del 04-11), que no trae esos estados. Con el catálogo
+// del ERP no se aplican: así nunca hay dos fuentes contradictorias.
 // El catálogo viene del ERP (lib/catalogo.ts) y puede cambiar sin volver a
 // publicar la web; lo derivado se recalcula solo cuando cambia el catálogo.
 const derivados = new WeakMap<object, { productos: Producto[]; compartidas: Set<string> }>();
@@ -17,7 +21,7 @@ function base() {
   const c = catalogoActual();
   let d = derivados.get(c);
   if (!d) {
-    const productos = c.productos.filter((p) => !SLUGS_NO_PUBLICADOS.includes(p.slug));
+    const productos = c.origen === "incluido" ? c.productos.filter((p) => !SLUGS_NO_PUBLICADOS.includes(p.slug)) : c.productos;
     d = { productos, compartidas: descripcionesCompartidas(productos) };
     derivados.set(c, d);
   }
@@ -60,10 +64,10 @@ export const CATEGORIAS_PLANTAS: {
   },
 ];
 
-// Aplica la lista manual de agotados (SLUGS_AGOTADOS) antes que nada más,
-// independiente de LIMITAR_POR_STOCK/del stock sincronizado desde el ERP.
+// Lista manual de agotados: solo para el catálogo incluido de respaldo (con
+// el catálogo del ERP, "Agotado" llega como disponible=false desde el ERP).
 function conDisponibilidadManual(producto: Producto): Producto {
-  if (!SLUGS_AGOTADOS.includes(producto.slug)) return producto;
+  if (catalogoActual().origen !== "incluido" || !SLUGS_AGOTADOS.includes(producto.slug)) return producto;
   return { ...producto, disponible: false, stock: 0 };
 }
 

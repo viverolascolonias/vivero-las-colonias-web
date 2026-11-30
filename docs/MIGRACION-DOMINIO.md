@@ -103,3 +103,18 @@ Sin tarjetas ni servicios pagados.
 - Autorización explícita para cada fase.
 - Acceso a NIC Chile (cambio de servidores de nombre) y a Vercel (exportar DNS).
 - Confirmar proveedor de correo.
+
+## 10. Herramientas ya preparadas (30-11-2026)
+
+| Paso | Herramienta | Estado |
+|---|---|---|
+| Configuración del Worker de producción | `node scripts/nube/publicar-pruebas.mjs --produccion --solo-preparar` (genera `vivero-web`, ENTORNO=produccion, ERP real, sin noindex) | Lista; publicar exige `AUTORIZADO_PRODUCCION=1` y `KV_PRODUCCION` |
+| Imágenes del sitio en el KV de producción | `scripts/nube/subir-imagenes.mjs` (con el id del KV nuevo) | Lista |
+| Estados comerciales en la base real | `node scripts/nube/migrar-listas-web.mjs vivero-erp` (ERP; muestra el plan; `--aplicar` exige `AUTORIZADO_PRODUCCION=1`) | Lista; probada en pruebas |
+| Verificación previa al cambio de DNS | `NODE_USE_ENV_PROXY=1 node scripts/nube/verificar-antes-de-migrar.mjs <url-candidata>` | Lista. Hoy (pruebas) bloquea: 23 URLs darían 404 hasta clasificar los productos inactivos, y el noindex propio de pruebas |
+| Registros técnicos | Workers Logs sin datos privados (`registro-tecnico.js`), visibles en el panel de Cloudflare → Workers → Logs | Activos en pruebas |
+
+Orden sugerido el día de la migración: (1) migrar el ERP real (kit
+`scripts/migracion` del ERP, autorización aparte); (2) `migrar-listas-web.mjs
+vivero-erp --aplicar`; (3) crear KV de producción, subir imágenes, publicar
+`vivero-web`; (4) `verificar-antes-de-migrar.mjs` sin bloqueos; (5) Fase 1.

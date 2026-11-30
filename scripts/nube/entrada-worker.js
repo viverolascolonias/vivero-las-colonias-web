@@ -12,6 +12,9 @@
 //  5. Tarea programada (cada 5 min): sincroniza el catálogo con el ERP.
 import app from "./index.js";
 import activos from "./__activos.js";
+import { conRegistro, instalarSaneado } from "./__registro.js";
+
+instalarSaneado();
 
 const NO_INDEXAR = "noindex, nofollow, noarchive, noimageindex";
 
@@ -177,9 +180,10 @@ function noIndexar(r, env) {
     .transform(res);
 }
 
-export default {
-  ...app,
-  async fetch(req, env, ctx) {
+// Registros técnicos saneados (registro-tecnico.js): web con más tráfico →
+// solo errores, respuestas 5xx, solicitudes lentas y arranques en frío.
+const manejar = conRegistro(
+  async (req, env, ctx) => {
     const ruta = new URL(req.url).pathname;
     let r;
     if (req.method === "GET" || req.method === "HEAD") r = servir(ruta);
@@ -187,6 +191,12 @@ export default {
     if (!r) [r] = await pagina(req, env, ctx, ruta);
     return noIndexar(r, env);
   },
+  { servicio: "web" }
+);
+
+export default {
+  ...app,
+  fetch: manejar,
   // Cada 5 minutos: sincroniza el catálogo con el ERP (solo escribe en KV lo
   // que cambió) y completa la copia de fotos, aunque nadie visite la web.
   async scheduled(_evento, env, ctx) {
