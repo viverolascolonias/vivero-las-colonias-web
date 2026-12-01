@@ -1,5 +1,5 @@
 import { formatCLP } from "@/lib/format";
-import { resolverPrecioUnitario } from "@/lib/precios";
+import { resolverPrecioUnitario, totalArbustivas } from "@/lib/precios";
 import type { ItemCarrito } from "@/app/components/carrito/CarritoContext";
 
 export type TipoEntregaWeb = "despacho" | "retiro" | "transporte";
@@ -67,8 +67,8 @@ function esRosal(item: ItemCarrito): boolean {
   return FORMAS_ROSAL.includes(item.subcategoria ?? "");
 }
 
-function lineaPrecio(item: ItemCarrito): string {
-  const { precio, tramo } = resolverPrecioUnitario(item, item.cantidad);
+function lineaPrecio(item: ItemCarrito, arbustivas: number): string {
+  const { precio, tramo } = resolverPrecioUnitario(item, item.cantidad, arbustivas);
   if (precio == null) return `${item.cantidad} x A confirmar`;
   const sufijoTramo = tramo ? ` (${tramo})` : "";
   return `${item.cantidad} x ${formatCLP(precio)}${sufijoTramo} = ${formatCLP(precio * item.cantidad)}`;
@@ -82,14 +82,15 @@ export function construirMensajeWhatsApp(
   datos: DatosClienteWeb,
   referencia: string
 ): string {
+  const arbustivas = totalArbustivas(items);
   const totalEstimado = items.reduce(
-    (acc, i) => acc + (resolverPrecioUnitario(i, i.cantidad).precio ?? 0) * i.cantidad,
+    (acc, i) => acc + (resolverPrecioUnitario(i, i.cantidad, arbustivas).precio ?? 0) * i.cantidad,
     0
   );
-  const hayPreciosPorConfirmar = items.some((i) => resolverPrecioUnitario(i, i.cantidad).precio == null);
+  const hayPreciosPorConfirmar = items.some((i) => resolverPrecioUnitario(i, i.cantidad, arbustivas).precio == null);
 
   const lineasProductos = items
-    .map((i) => `${esRosal(i) ? "🌹" : "🌿"} ${i.nombre}${i.subcategoria ? ` (${i.subcategoria})` : ""} — ${lineaPrecio(i)}`)
+    .map((i) => `${esRosal(i) ? "🌹" : "🌿"} ${i.nombre}${i.subcategoria ? ` (${i.subcategoria})` : ""} — ${lineaPrecio(i, arbustivas)}`)
     .join("\n");
 
   const lineasEntrega = [`Tipo: ${LABEL_TIPO_ENTREGA[datos.tipoEntrega]}`];

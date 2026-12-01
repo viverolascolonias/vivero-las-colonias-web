@@ -8,7 +8,7 @@ import DatosClienteForm from "@/app/components/carrito/DatosClienteForm";
 import { AvisoDisponibilidad } from "@/app/components/producto/Disponibilidad";
 import { formatCLP } from "@/lib/format";
 import { LIMITAR_POR_STOCK } from "@/lib/config";
-import { resolverPrecioUnitario } from "@/lib/precios";
+import { resolverPrecioUnitario, totalArbustivas } from "@/lib/precios";
 import { abrirWhatsApp } from "@/lib/whatsapp";
 import {
   construirMensajeWhatsApp,
@@ -78,7 +78,7 @@ export default function CarritoPage() {
             <ul className="divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-[var(--color-cream-50)]">
               {items.map((item) => {
                 const enMaximo = LIMITAR_POR_STOCK && item.cantidad >= item.stock;
-                const { precio: precioUnitario, tramo } = resolverPrecioUnitario(item, item.cantidad);
+                const { precio: precioUnitario, tramo } = resolverPrecioUnitario(item, item.cantidad, totalArbustivas(items));
                 return (
                   <li key={item.productoId} className="flex items-center gap-4 p-5">
                     <div className="min-w-0 flex-1">

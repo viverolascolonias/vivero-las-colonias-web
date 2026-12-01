@@ -7,7 +7,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { LIMITAR_POR_STOCK } from "@/lib/config";
-import { resolverPrecioUnitario } from "@/lib/precios";
+import { resolverPrecioUnitario, totalArbustivas } from "@/lib/precios";
 import { getProductos } from "@/lib/productos";
 
 /** Precio vigente de cada producto según el catálogo publicado. Se usa al
@@ -110,7 +110,7 @@ export function CarritoProvider({ children }: { children: React.ReactNode }) {
   const cantidadTotal = useMemo(() => items.reduce((acc, i) => acc + i.cantidad, 0), [items]);
   const totalEstimado = useMemo(
     () =>
-      items.reduce((acc, i) => acc + (resolverPrecioUnitario(i, i.cantidad).precio ?? 0) * i.cantidad, 0),
+      items.reduce((acc, i) => acc + (resolverPrecioUnitario(i, i.cantidad, totalArbustivas(items)).precio ?? 0) * i.cantidad, 0),
     [items]
   );
 

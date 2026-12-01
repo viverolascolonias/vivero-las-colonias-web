@@ -18,6 +18,29 @@ const TRAMOS_MAYORISTAS_ARBUSTIVA_BAJA = [
   { cantidadMinima: 50, precio: 4200, nombre: "Mayorista +50" },
 ] as const;
 
+// Promoción de Navidad 2026 (aprobada por el vivero el 01-12-2026):
+//   Rosales Arbustiva baja a $5.200 c/u cuando el pedido suma MÁS DE 5
+//   arbustivas (6 o más, mezclando variedades). No aplica a Medio pie ni
+//   Trepadora. Vigente hasta el 20-12-2026 inclusive (hora de Chile).
+//   Con 50+ o 100+ de un mismo producto se sigue usando el tramo mayorista,
+//   que es más bajo. Por debajo de 6 se cobra el precio habitual del ERP.
+export const PROMO_NAVIDAD = {
+  nombre: "Promoción Navidad",
+  precio: 5200,
+  cantidadMinima: 6,
+  // 21-12-2026 00:00 en Chile (UTC-3) = fin del 20-12-2026.
+  hasta: Date.parse("2026-12-21T03:00:00Z"),
+} as const;
+
+export function promoNavidadVigente(ahora: number = Date.now()): boolean {
+  return ahora < PROMO_NAVIDAD.hasta;
+}
+
+/** Total de rosales Arbustiva baja del pedido (todas las variedades). */
+export function totalArbustivas(items: { subcategoria: string | null; cantidad: number }[]): number {
+  return items.reduce((acc, i) => acc + (i.subcategoria === "Arbustiva baja" ? i.cantidad : 0), 0);
+}
+
 export type ProductoParaPrecio = {
   subcategoria: string | null;
   /** Precio individual tal como viene del ERP. null = "Consultar precio". */
@@ -28,10 +51,23 @@ export type ProductoParaPrecio = {
  * +50" junto al precio) -- null cuando se cobra el precio individual. */
 export type PrecioResuelto = { precio: number | null; tramo: string | null };
 
-export function resolverPrecioUnitario(producto: ProductoParaPrecio, cantidad: number): PrecioResuelto {
+/** `arbustivasPedido`: total de Arbustiva baja del pedido completo (para la
+ * promoción de Navidad). Si no se indica, se usa la cantidad de esta línea. */
+export function resolverPrecioUnitario(
+  producto: ProductoParaPrecio,
+  cantidad: number,
+  arbustivasPedido: number = cantidad
+): PrecioResuelto {
   if (producto.subcategoria === "Arbustiva baja") {
     const tramo = TRAMOS_MAYORISTAS_ARBUSTIVA_BAJA.find((t) => cantidad >= t.cantidadMinima);
     if (tramo) return { precio: tramo.precio, tramo: tramo.nombre };
+    if (
+      promoNavidadVigente() &&
+      arbustivasPedido >= PROMO_NAVIDAD.cantidadMinima &&
+      (producto.precio == null || producto.precio > PROMO_NAVIDAD.precio)
+    ) {
+      return { precio: PROMO_NAVIDAD.precio, tramo: PROMO_NAVIDAD.nombre };
+    }
   }
   return { precio: producto.precio, tramo: null };
 }
