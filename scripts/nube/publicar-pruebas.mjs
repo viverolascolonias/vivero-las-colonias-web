@@ -40,7 +40,7 @@ if (PRODUCCION && !SOLO_PREPARAR && process.env.AUTORIZADO_PRODUCCION !== "1") {
 const CONFIG = PRODUCCION
   ? {
       nombre: "vivero-web",
-      vars: { ENTORNO: "produccion", CATALOGO_URL: "https://vivero-erp.viverolascolonias.workers.dev" },
+      vars: { ENTORNO: "produccion", CATALOGO_URL: "https://vivero-erp.viverolascolonias.workers.dev", PEDIDOS_WEB: "1" },
       kv: process.env.KV_PRODUCCION || "CREAR-KV-DE-PRODUCCION",
       erp: "vivero-erp",
     }

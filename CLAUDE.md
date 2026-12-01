@@ -161,7 +161,7 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
 
 - `app/api/pedidos-web/route.ts`: copia del pedido (sendBeacon desde el
   carrito) → ERP por service binding (`https://interno/api/pedidos-web/recibir`).
-  Solo con `PEDIDOS_WEB=1` (hoy solo pruebas). WhatsApp se mantiene siempre.
+  Solo con `PEDIDOS_WEB=1` (pruebas y, desde el 01-12-2026, producción). WhatsApp se mantiene siempre.
 
 ## Cupo D1 compartido
 
