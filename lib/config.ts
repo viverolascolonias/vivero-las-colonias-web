@@ -48,6 +48,23 @@ export const SLUGS_AGOTADOS: string[] = [
   "big-purple-arbustiva-baja",
   "choking-blue-arbustiva-baja",
   "corazon-purpura-arbustiva-baja",
+  // Estados comerciales aprobados en el ERP de producción (01-12-2026):
+  "charles-de-gaulle-arbustiva-baja",
+  "chicago-pieces-arbustiva-baja",
+  "confeti-medio-pie",
+  "da-vinci-medio-pie",
+  "da-vinci-trepadora",
+  "flaming-pieces-arbustiva-baja",
+  "flaming-pieces-trepadora",
+  "freedom-arbustiva-baja",
+  "grand-gala-arbustiva-baja",
+  "oklahoma-arbustiva-baja",
+  "rock-and-roll-arbustiva-baja",
+  "rock-and-roll-medio-pie",
+  "rock-and-roll-trepadora",
+  "santa-fe-arbustiva-baja",
+  "texas-trepadora",
+  "hortensia-blanca-bolsa-diametro-26-cm",
 ];
 
 /**
