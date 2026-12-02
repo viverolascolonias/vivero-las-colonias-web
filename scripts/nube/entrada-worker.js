@@ -240,32 +240,8 @@ export default {
   // Cada 5 minutos: sincroniza el catálogo con el ERP (solo escribe en KV lo
   // que cambió) y completa la copia de fotos, aunque nadie visite la web.
   async scheduled(_evento, env, ctx) {
-    const t0 = Date.now();
-    const marca = (fase, extra = {}) =>
-      env.ENTORNO === "pruebas" && env.ARCHIVOS
-        ? env.ARCHIVOS.put(`diag/cron-${fase}`, JSON.stringify({ en: new Date().toISOString(), ms: Date.now() - t0, ...extra }), { expirationTtl: 86400 }).catch(() => {})
-        : null;
-    if (env.ENTORNO === "pruebas" && !globalThis.__vlcMarcaInicio) {
-      globalThis.__vlcMarcaInicio = true;
-      await marca("inicio");
-    }
-    let r, texto;
-    try {
-      r = await Promise.race([
-        app.fetch(new Request("https://interno/api/estado-catalogo"), { ...env, ASSETS }, ctx),
-        new Promise((_, no) => setTimeout(() => no(new Error("sin respuesta en 25 s")), 25000)),
-      ]);
-      texto = await Promise.race([r.text(), new Promise((_, no) => setTimeout(() => no(new Error("cuerpo sin terminar en 25 s")), 25000))]);
-    } catch (e) {
-      console.error("Sincronización programada falló:", e?.message ?? e);
-      await marca("error", { error: String(e?.message ?? e), estado: r?.status ?? null });
-      return;
-    }
+    const r = await app.fetch(new Request("https://interno/api/estado-catalogo"), { ...env, ASSETS }, ctx);
+    const texto = await r.text();
     console.log("Sincronización programada:", r.status, texto);
-    // Diagnóstico SOLO en pruebas: último resultado de la tarea programada.
-    if (env.ENTORNO === "pruebas" && env.ARCHIVOS && texto !== globalThis.__vlcUltimoCron) {
-      globalThis.__vlcUltimoCron = texto;
-      await env.ARCHIVOS.put("diag/cron", JSON.stringify({ en: new Date().toISOString(), estado: r.status, texto: texto.slice(0, 2000) }), { expirationTtl: 86400 });
-    }
   },
 };

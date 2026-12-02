@@ -237,10 +237,9 @@ Reversión: desactivar Email Routing (vuelve a no recibir, como hoy).
 - Promoción de arbustivas administrable desde el ERP (franja + carrito + ERP).
 
 ### 15.2 Requisitos técnicos antes de migrar (los resuelve Claude)
-1. Sincronización automática del catálogo ERP → web por la tarea programada:
-   en revisión (02-12-2026: la llamada interna de la tarea programada no
-   completaba; la sincronización manual sí funciona). **Bloqueante**: la web
-   pública debe reflejar precios/estados/promoción del ERP en ≤ 5 min.
+1. Sincronización automática ERP → web: verificada el 02-12-2026 (la tarea
+   programada cada 5 min responde 200 y aplica los cambios; el ERP guarda el
+   catálogo 60 s en memoria, por lo que un cambio llega a la web en ≤ ~6 min).
 2. Repetir `verificar-antes-de-migrar.mjs` (0 bloqueos) y la prueba iPhone
    (carrito + WhatsApp interceptado) justo antes del cambio.
 3. Confirmar que al servir en el dominio propio desaparece el noindex
