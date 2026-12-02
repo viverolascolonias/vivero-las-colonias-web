@@ -10,6 +10,7 @@ import WhatsAppButton from "@/app/components/ui/WhatsAppButton";
 import FichaBotanicaSeccion from "./FichaBotanicaSeccion";
 import { getCategoriasBotanicas } from "@/lib/productos";
 import { formatCLP } from "@/lib/format";
+import PrecioOferta from "@/app/components/promo/PrecioOferta";
 import { resolverImagenPublica } from "@/lib/images";
 import { productoJsonLd } from "@/lib/seo";
 import type { Producto } from "@/lib/types";
@@ -145,9 +146,9 @@ export default function FichaProducto({
             <p className="mt-1 text-sm italic text-[var(--color-ink-soft)]">{producto.ficha.nombreCientifico}</p>
           )}
 
-          <div className="mt-4 flex items-center gap-4">
+          <div className="mt-4 flex flex-wrap items-center gap-4">
             <span className="text-2xl text-[var(--color-ink)]">
-              {producto.precio != null ? formatCLP(producto.precio) : "Consultar precio"}
+              <PrecioOferta producto={producto} grande />
             </span>
             <Disponibilidad disponible={producto.disponible} />
           </div>

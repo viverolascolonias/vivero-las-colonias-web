@@ -164,7 +164,10 @@ async function pagina(req, env, ctx, ruta) {
   if (!esCacheable(req, ruta) || !catalogo) return [await app.fetch(req, { ...env, ASSETS }, ctx), "BYPASS"];
   const version = await catalogo.cargar();
   const u = new URL(req.url);
-  const clave = `pag|${version}|${u.pathname}${u.search}|${CABECERAS_RSC.map((h) => req.headers.get(h) ?? "").join("|")}`;
+  // + fecha de Chile: las páginas se regeneran cada día (p. ej. al terminar una
+  // promoción por fecha, sin esperar un cambio del catálogo).
+  const dia = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+  const clave = `pag|${version}|${dia}|${u.pathname}${u.search}|${CABECERAS_RSC.map((h) => req.headers.get(h) ?? "").join("|")}`;
   const guardada = cacheLeer(clave);
   if (guardada) return [desdeCache(guardada, "HIT"), "HIT"];
 

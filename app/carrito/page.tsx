@@ -153,6 +153,9 @@ export default function CarritoPage() {
                         <p className="text-xs text-[var(--color-ink-soft)]">{item.subcategoria}</p>
                       )}
                       <p className="mt-1 text-sm text-[var(--color-ink)]">
+                        {tramo && item.precio != null && precioUnitario != null && precioUnitario < item.precio && (
+                          <s className="mr-1 text-[var(--color-ink-soft)]">{formatCLP(item.precio)}</s>
+                        )}
                         {precioUnitario != null ? `${formatCLP(precioUnitario)} c/u` : "Consultar precio"}
                         {tramo && (
                           <span className="ml-2 inline-flex items-center rounded-full bg-[var(--color-cream-200)] px-2 py-0.5 text-xs font-medium text-[var(--color-forest-dark)]">
@@ -206,7 +209,10 @@ export default function CarritoPage() {
             </ul>
 
             <div className="mt-8 flex items-center justify-between border-t border-[var(--color-border)] pt-6">
-              <span className="text-[var(--color-ink-soft)]">Total estimado</span>
+              <span className="text-[var(--color-ink-soft)]">
+                Subtotal de productos
+                <span className="block text-xs">Embalaje y transporte según la modalidad de entrega (siguiente paso).</span>
+              </span>
               <span className="text-2xl font-medium text-[var(--color-forest-dark)]">
                 {formatCLP(totalEstimado)}
               </span>
@@ -239,7 +245,7 @@ export default function CarritoPage() {
                 Volver al carrito
               </button>
             </div>
-            <DatosClienteForm valorInicial={datosGuardados} onCompletado={enviarPedido} />
+            <DatosClienteForm valorInicial={datosGuardados} onCompletado={enviarPedido} items={items} />
           </div>
         )}
       </Container>
