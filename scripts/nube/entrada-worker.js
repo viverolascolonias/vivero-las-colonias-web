@@ -241,6 +241,12 @@ export default {
   // que cambió) y completa la copia de fotos, aunque nadie visite la web.
   async scheduled(_evento, env, ctx) {
     const r = await app.fetch(new Request("https://interno/api/estado-catalogo"), { ...env, ASSETS }, ctx);
-    console.log("Sincronización programada:", r.status, await r.text());
+    const texto = await r.text();
+    console.log("Sincronización programada:", r.status, texto);
+    // Diagnóstico SOLO en pruebas: último resultado de la tarea programada.
+    if (env.ENTORNO === "pruebas" && env.ARCHIVOS && texto !== globalThis.__vlcUltimoCron) {
+      globalThis.__vlcUltimoCron = texto;
+      await env.ARCHIVOS.put("diag/cron", JSON.stringify({ en: new Date().toISOString(), estado: r.status, texto: texto.slice(0, 2000) }), { expirationTtl: 86400 });
+    }
   },
 };
