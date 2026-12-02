@@ -69,7 +69,7 @@ export default function CategoriaRosalSeccion({
             <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--color-ink-soft)] leading-relaxed">
               {parrafoExtra}
               {subcategoria &&
-                ` Hoy tenemos ${productos.length} ${productos.length === 1 ? "variedad disponible" : "variedades disponibles"} en esta categoría.`}
+                ` Hoy tenemos ${productos.filter((p) => p.disponible).length} ${productos.filter((p) => p.disponible).length === 1 ? "variedad disponible" : "variedades disponibles"} en esta categoría.`}
             </p>
           )}
         </div>

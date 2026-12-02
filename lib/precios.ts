@@ -6,8 +6,9 @@
 // rosales usaban tarifas fijas por forma escritas acá ($5.000 / $8.500 /
 // $12.000); esas tarifas base se eliminaron.
 //
-// Se mantienen sin cambios los descuentos mayoristas de Arbustiva baja,
-// por tramo de cantidad (aplica al pedido completo de ese producto):
+// Se mantienen los descuentos mayoristas de Arbustiva baja, por tramo de
+// cantidad TOTAL de arbustivas del pedido (todas las variedades, igual que
+// el ERP; antes se contaba por producto):
 //   1-49 → precio individual de la variedad (ERP)
 //   50-99 → $4.200 c/u ("Mayorista +50")
 //   100+ → $3.800 c/u ("Mayorista +100")
@@ -22,7 +23,7 @@ const TRAMOS_MAYORISTAS_ARBUSTIVA_BAJA = [
 //   Rosales Arbustiva baja a $5.200 c/u cuando el pedido suma MÁS DE 5
 //   arbustivas (6 o más, mezclando variedades). No aplica a Medio pie ni
 //   Trepadora. Vigente hasta el 20-12-2026 inclusive (hora de Chile).
-//   Con 50+ o 100+ de un mismo producto se sigue usando el tramo mayorista,
+//   Con 50+ o 100+ arbustivas se sigue usando el tramo mayorista,
 //   que es más bajo. Por debajo de 6 se cobra el precio habitual del ERP.
 export const PROMO_NAVIDAD = {
   nombre: "Promoción Navidad",
@@ -59,7 +60,9 @@ export function resolverPrecioUnitario(
   arbustivasPedido: number = cantidad
 ): PrecioResuelto {
   if (producto.subcategoria === "Arbustiva baja") {
-    const tramo = TRAMOS_MAYORISTAS_ARBUSTIVA_BAJA.find((t) => cantidad >= t.cantidadMinima);
+    // Tramos mayoristas sobre el TOTAL de arbustivas del pedido (variedades
+    // mezcladas), igual que el ERP (lib/business.ts › resolverPrecio).
+    const tramo = TRAMOS_MAYORISTAS_ARBUSTIVA_BAJA.find((t) => arbustivasPedido >= t.cantidadMinima);
     if (tramo) return { precio: tramo.precio, tramo: tramo.nombre };
     if (
       promoNavidadVigente() &&
