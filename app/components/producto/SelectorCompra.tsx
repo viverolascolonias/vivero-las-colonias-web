@@ -25,6 +25,9 @@ export default function SelectorCompra({ producto }: { producto: Producto }) {
     <div>
       {precioUnitario != null && (
         <p className="mb-2 text-sm text-[var(--color-ink)]">
+          {tramo && producto.precio != null && precioUnitario != null && precioUnitario < producto.precio && (
+            <s className="mr-1 text-[var(--color-ink-soft)]">{formatCLP(producto.precio)}</s>
+          )}
           {formatCLP(precioUnitario)} c/u
           {tramo && (
             <span className="ml-2 inline-flex items-center rounded-full bg-[var(--color-cream-200)] px-2 py-0.5 text-xs font-medium text-[var(--color-forest-dark)]">

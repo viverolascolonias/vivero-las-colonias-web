@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { Producto } from "@/lib/types";
-import { formatCLP } from "@/lib/format";
 import Badge from "@/app/components/ui/Badge";
 import ModalCompraRapida from "@/app/components/producto/ModalCompraRapida";
 import FotoProducto from "@/app/components/producto/FotoProducto";
 import PieVariedadRosal from "./PieVariedadRosal";
+import PrecioOferta from "@/app/components/promo/PrecioOferta";
 
 // `imagen` llega ya resuelta desde GridProductos (Server Component, el
 // único lugar que puede consultar el filesystem) -- este componente es
@@ -67,9 +67,9 @@ export default function ProductoCard({ producto, imagen }: { producto: Producto;
           {producto.nombre}
         </h3>
         <PieVariedadRosal producto={producto} />
-        <p className="mt-2 text-sm text-[var(--color-ink)]">
-          {producto.precio != null ? formatCLP(producto.precio) : "Consultar precio"}
-        </p>
+        <div className="mt-2 text-sm text-[var(--color-ink)]">
+          <PrecioOferta producto={producto} />
+        </div>
       </Link>
 
       {modalAbierto && (

@@ -37,6 +37,20 @@ export function promoNavidadVigente(ahora: number = Date.now()): boolean {
   return ahora < PROMO_NAVIDAD.hasta;
 }
 
+/** Datos de la promoción para mostrar (precio tachado, carrito y WhatsApp).
+ * Objeto constante (referencia estable para useSyncExternalStore). */
+const PROMO_INFO = {
+  nombre: PROMO_NAVIDAD.nombre,
+  precio: PROMO_NAVIDAD.precio,
+  cantidadMinima: PROMO_NAVIDAD.cantidadMinima,
+  hasta: "2026-12-20",
+} as const;
+
+/** Promoción vigente hoy (null al terminar: vuelven solos los precios habituales). */
+export function promocionActual(): typeof PROMO_INFO | null {
+  return promoNavidadVigente() ? PROMO_INFO : null;
+}
+
 /** Total de rosales Arbustiva baja del pedido (todas las variedades). */
 export function totalArbustivas(items: { subcategoria: string | null; cantidad: number }[]): number {
   return items.reduce((acc, i) => acc + (i.subcategoria === "Arbustiva baja" ? i.cantidad : 0), 0);

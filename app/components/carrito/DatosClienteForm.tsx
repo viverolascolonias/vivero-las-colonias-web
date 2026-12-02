@@ -6,9 +6,13 @@ import { regionPorComuna } from "@/lib/comunas";
 import {
   guardarDatosCliente,
   LABEL_TIPO_ENTREGA,
+  resumenPedido,
   type DatosClienteWeb,
   type TipoEntregaWeb,
 } from "@/lib/pedidoWeb";
+import { NOTA_TIPO_ENTREGA } from "@/lib/entrega";
+import { formatCLP } from "@/lib/format";
+import type { ItemCarrito } from "@/app/components/carrito/CarritoContext";
 
 const CAMPO =
   "w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-cream-50)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-forest)]";
@@ -20,7 +24,7 @@ const VACIO: DatosClienteWeb = {
   email: "",
   region: "",
   comuna: "",
-  tipoEntrega: "despacho",
+  tipoEntrega: "retiro",
   direccion: "",
   empresaTransporte: "",
   sucursal: "",
@@ -33,9 +37,12 @@ const VACIO: DatosClienteWeb = {
 export default function DatosClienteForm({
   valorInicial,
   onCompletado,
+  items,
 }: {
   valorInicial: DatosClienteWeb | null;
   onCompletado: (datos: DatosClienteWeb) => void;
+  /** Para mostrar embalaje y total según la modalidad elegida. */
+  items: ItemCarrito[];
 }) {
   const [datos, setDatos] = useState<DatosClienteWeb>(valorInicial ?? VACIO);
 
@@ -48,8 +55,8 @@ export default function DatosClienteForm({
     datos.telefono.trim() !== "" &&
     datos.comuna.trim() !== "" &&
     (datos.tipoEntrega !== "despacho" || datos.direccion?.trim()) &&
-    (datos.tipoEntrega !== "retiro" || datos.sucursal?.trim()) &&
-    (datos.tipoEntrega !== "transporte" || (datos.empresaTransporte?.trim() && datos.sucursal?.trim()));
+    (datos.tipoEntrega !== "transporte" || datos.sucursal?.trim());
+  const r = resumenPedido(items, datos.tipoEntrega);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -160,49 +167,43 @@ export default function DatosClienteForm({
         </div>
       )}
 
-      {datos.tipoEntrega === "retiro" && (
+      {datos.tipoEntrega === "transporte" && (
         <div>
-          <label className={LABEL} htmlFor="sucursalRetiro">
-            Sucursal de retiro
+          <label className={LABEL} htmlFor="sucursalTransporte">
+            Sucursal Bluexpress de destino
           </label>
           <input
-            id="sucursalRetiro"
+            id="sucursalTransporte"
             required
             value={datos.sucursal}
             onChange={(e) => setDatos({ ...datos, sucursal: e.target.value })}
             className={CAMPO}
+            placeholder="Ciudad y sucursal de Bluexpress"
           />
         </div>
       )}
 
-      {datos.tipoEntrega === "transporte" && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={LABEL} htmlFor="empresaTransporte">
-              Empresa de transporte
-            </label>
-            <input
-              id="empresaTransporte"
-              required
-              value={datos.empresaTransporte}
-              onChange={(e) => setDatos({ ...datos, empresaTransporte: e.target.value })}
-              className={CAMPO}
-            />
+      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-cream-100)] p-4 text-sm text-[var(--color-ink)]">
+        <p className="text-[var(--color-ink-soft)]">{NOTA_TIPO_ENTREGA[datos.tipoEntrega]}</p>
+        <dl className="mt-3 space-y-1">
+          <div className="flex justify-between"><dt>Plantas</dt><dd>{r.plantas}</dd></div>
+          <div className="flex justify-between"><dt>Subtotal de productos</dt><dd>{formatCLP(r.subtotal)}</dd></div>
+          <div className="flex justify-between">
+            <dt>Embalaje{datos.tipoEntrega === "transporte" ? ` (${r.grupos} × ${formatCLP(5000)})` : ""}</dt>
+            <dd>{formatCLP(r.embalaje)}</dd>
           </div>
-          <div>
-            <label className={LABEL} htmlFor="sucursalTransporte">
-              Sucursal de destino
-            </label>
-            <input
-              id="sucursalTransporte"
-              required
-              value={datos.sucursal}
-              onChange={(e) => setDatos({ ...datos, sucursal: e.target.value })}
-              className={CAMPO}
-            />
+          {datos.tipoEntrega !== "retiro" && (
+            <div className="flex justify-between text-[var(--color-ink-soft)]">
+              <dt>Transporte</dt>
+              <dd>{datos.tipoEntrega === "transporte" ? "Se paga a Bluexpress" : "Por cotizar"}</dd>
+            </div>
+          )}
+          <div className="flex justify-between border-t border-[var(--color-border)] pt-2 font-medium text-[var(--color-forest-dark)]">
+            <dt>Total a pagar{datos.tipoEntrega !== "retiro" ? " (sin transporte)" : ""}</dt>
+            <dd>{formatCLP(r.total)}</dd>
           </div>
-        </div>
-      )}
+        </dl>
+      </div>
 
       <Button type="submit" disabled={!puedeContinuar} className="w-full disabled:opacity-50">
         Continuar

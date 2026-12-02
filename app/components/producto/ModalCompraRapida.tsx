@@ -87,6 +87,9 @@ export default function ModalCompraRapida({
         </div>
 
         <p className="mt-4 text-sm text-[var(--color-ink-soft)]">
+          {tramo && producto.precio != null && precioUnitario != null && precioUnitario < producto.precio && (
+            <s className="mr-1 text-[var(--color-ink-soft)]">{formatCLP(producto.precio)}</s>
+          )}
           {precioUnitario != null ? `${formatCLP(precioUnitario)} por unidad` : "Consultar precio"}
           {tramo && (
             <span className="ml-2 inline-flex items-center rounded-full bg-[var(--color-cream-200)] px-2 py-0.5 text-xs font-medium text-[var(--color-forest-dark)]">
