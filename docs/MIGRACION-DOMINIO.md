@@ -1,7 +1,7 @@
 # Plan de migración definitiva de www.viverolascolonias.cl a Cloudflare
 
-Estado: PROPUESTA. Nada de esto está autorizado ni ejecutado. No se ha tocado
-el dominio, el DNS, `main` ni la página de producción.
+Estado: PREPARADA, NO AUTORIZADA (actualizado 02-12-2026, ver sección 15).
+No se ha tocado el dominio, el DNS, NIC Chile, `main` ni la web oficial (Vercel).
 
 ## 1. Situación actual (verificada el 30-11-2026)
 
@@ -221,3 +221,41 @@ Hoy el dominio NO recibe correos (sin MX). Con la zona activa en Cloudflare:
    llega a Gmail. Las respuestas salen desde Gmail (enviar *como* contacto@
    necesita un servidor SMTP del dominio, que no es gratis).
 Reversión: desactivar Email Routing (vuelve a no recibir, como hoy).
+
+## 15. Estado al 02-12-2026 y autorizaciones mínimas pendientes
+
+### 15.1 Ya hecho (sin tocar dominio ni DNS)
+- ERP de producción `vivero-erp` en Cloudflare (D1 + KV), Face ID de la dueña
+  registrado (01-12-2026), respaldo diario cifrado, alertas de consumo
+  (activas al conectar el token de solo lectura CF_ANALYTICS_TOKEN).
+- Web definitiva `vivero-web` en https://vivero-web.viverolascolonias.workers.dev,
+  publicada por Workers Builds desde la versión aprobada
+  (`despliegue/produccion.txt`), con Static Assets (1 solicitud de Worker por
+  página), noindex SOLO en *.workers.dev, HSTS y http→https.
+- Bandeja de pedidos web «Por revisar» activa (sin ventas, pagos, boletas ni
+  stock antes de la confirmación de la dueña).
+- Promoción de arbustivas administrable desde el ERP (franja + carrito + ERP).
+
+### 15.2 Requisitos técnicos antes de migrar (los resuelve Claude)
+1. Sincronización automática del catálogo ERP → web por la tarea programada:
+   en revisión (02-12-2026: la llamada interna de la tarea programada no
+   completaba; la sincronización manual sí funciona). **Bloqueante**: la web
+   pública debe reflejar precios/estados/promoción del ERP en ≤ 5 min.
+2. Repetir `verificar-antes-de-migrar.mjs` (0 bloqueos) y la prueba iPhone
+   (carrito + WhatsApp interceptado) justo antes del cambio.
+3. Confirmar que al servir en el dominio propio desaparece el noindex
+   (Worker: `noIndexar`; assets: regla `_headers` solo para el host workers.dev).
+
+### 15.3 Autorizaciones e intervenciones mínimas de la dueña (en orden)
+| # | Qué | Quién | Tiempo |
+|---|---|---|---|
+| 1 | Autorizar por escrito la migración del dominio (fecha y hora de bajo tráfico) | Dueña | — |
+| 2 | Crear la zona `viverolascolonias.cl` en Cloudflare (plan Free) — el token actual NO tiene permiso de zonas | Dueña (Claude guía paso a paso) | 2 min |
+| 3 | Claude carga los registros (TXT de Search Console + CAA) y comprueba la zona | Claude | — |
+| 4 | Cambiar los 2 servidores DNS en NIC Chile por los de Cloudflare (sección 12) | Dueña (Claude guía) | 5 min |
+| 5 | Agregar los Custom Domains `viverolascolonias.cl` y `www` al Worker `vivero-web` (si el token no lo permite, lo hace la dueña con guía) | Claude / Dueña | 2 min |
+| 6 | Email Routing: confirmar el correo de verificación que llega al Gmail | Dueña | 1 min |
+| 7 | 30 días después: autorizar (o no) dar de baja el proyecto de Vercel (se recomienda mantenerlo como respaldo sin costo) | Dueña | — |
+
+Reversión en cualquier momento: volver a poner `ns1/ns2.vercel-dns.com` en NIC
+Chile (sección 6); Vercel sigue intacto mientras dure el seguimiento.
