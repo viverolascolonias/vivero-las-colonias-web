@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FranjaPromocion from "@/app/components/promo/FranjaPromocion";
 import CategoriaRosalSeccion from "@/app/components/catalogo/CategoriaRosalSeccion";
 
 export const metadata: Metadata = {
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 
 export default function RosalesArbustivosPage() {
   return (
+    <>
+    <FranjaPromocion />
     <CategoriaRosalSeccion
       ruta="/rosales/arbustivos"
       migas={[{ label: "Inicio", href: "/" }, { label: "Rosales", href: "/rosales" }, { label: "Rosales arbustivos" }]}
@@ -20,5 +23,6 @@ export default function RosalesArbustivosPage() {
       parrafoExtra="Crecen como un arbusto compacto, entre 40 y 80 cm de altura según la variedad, sin necesitar guía ni soporte: es la forma de cultivo más versátil para macizos, bordes de camino o cualquier jardín sin estructura vertical."
       guiaRelacionada={{ href: "/guias/tipos-de-rosales", texto: "¿Dudas entre arbustivo, trepador o medio pie? Revisa las diferencias →" }}
     />
+    </>
   );
 }

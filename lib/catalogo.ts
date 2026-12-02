@@ -31,7 +31,7 @@ import productosIncluidos from "@/data/productos.json";
 import categoriasIncluidas from "@/data/categorias-botanicas.json";
 import type { CategoriaBotanica, Producto } from "@/lib/types";
 import fotosEstaticas from "@/lib/fotos-estaticas.json";
-import { establecerPreciosMayoristas, PRECIOS_MAYORISTAS_POR_DEFECTO, type PreciosMayoristas } from "@/lib/precios";
+import { establecerPreciosMayoristas, PRECIOS_MAYORISTAS_POR_DEFECTO, PROMOCION_POR_DEFECTO, type PreciosMayoristas, type PromocionArbustivas } from "@/lib/precios";
 
 type Entorno = { ARCHIVOS?: KVNamespace; CATALOGO_URL?: string; ENTORNO?: string; ERP?: Fetcher; DEPLOY_HOOK_URL?: string };
 const entorno = () => env as unknown as Entorno;
@@ -142,6 +142,12 @@ export function validarCatalogo(c: unknown): string | null {
   }
   const m = x.preciosMayoristas as Record<string, unknown> | null | undefined;
   if (m !== null && m !== undefined && (!esPrecio(m.mayorista50) || !esPrecio(m.mayorista100))) return "precios mayoristas inválidos";
+  const pr = x.promocion as Record<string, unknown> | null | undefined;
+  if (pr !== null && pr !== undefined) {
+    if (typeof pr !== "object" || !esPrecio(pr.precio) || !Number.isInteger(pr.cantidadMinima) || (pr.cantidadMinima as number) < 1) return "promoción inválida";
+    if (typeof pr.hasta !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(pr.hasta) || typeof pr.nombre !== "string") return "promoción inválida";
+    for (const k of ["titulo", "textoPrincipal", "textoSecundario", "textoPie"]) if (typeof pr[k] !== "string") return "promoción inválida";
+  }
   if (x.descontinuados !== undefined) {
     if (!Array.isArray(x.descontinuados)) return "descontinuados inválidos";
     for (const d of x.descontinuados as Record<string, unknown>[]) {
@@ -155,7 +161,11 @@ export function validarCatalogo(c: unknown): string | null {
   return null;
 }
 
-type Datos = Omit<Catalogo, "origen" | "version" | "descontinuados"> & { descontinuados?: Descontinuado[] };
+type Datos = Omit<Catalogo, "origen" | "version" | "descontinuados"> & {
+  descontinuados?: Descontinuado[];
+  /** Promoción del ERP; undefined = ERP sin promociones (se usa la aprobada por defecto). */
+  promocion?: PromocionArbustivas | null;
+};
 
 let actual: Catalogo = incluido();
 let vence = 0;
@@ -182,7 +192,10 @@ function armar(datos: Datos, origen: OrigenCatalogo, version: string): Catalogo 
   return {
     productos: normalizarProductos(datos.productos),
     categoriasBotanicas: datos.categoriasBotanicas,
-    preciosMayoristas: datos.preciosMayoristas ?? PRECIOS_MAYORISTAS_POR_DEFECTO,
+    preciosMayoristas: {
+      ...(datos.preciosMayoristas ?? PRECIOS_MAYORISTAS_POR_DEFECTO),
+      promocion: datos.promocion === undefined ? PROMOCION_POR_DEFECTO : datos.promocion,
+    },
     imagenes: datos.imagenes,
     descontinuados: datos.descontinuados ?? [],
     origen,

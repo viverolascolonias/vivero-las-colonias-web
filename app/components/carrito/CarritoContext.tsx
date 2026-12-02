@@ -7,7 +7,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { LIMITAR_POR_STOCK } from "@/lib/config";
-import { establecerPreciosMayoristas, resolverPrecioUnitario, type PreciosMayoristas } from "@/lib/precios";
+import { establecerPreciosMayoristas, resolverPrecioUnitario, totalArbustivas, type PreciosMayoristas } from "@/lib/precios";
 
 /** Datos vigentes del catálogo que el servidor entrega al carrito (antes se
  * leían del JSON incluido; ahora el catálogo viene del ERP y puede cambiar
@@ -163,7 +163,7 @@ export function CarritoProvider({ children, catalogo }: { children: React.ReactN
   const cantidadTotal = useMemo(() => items.reduce((acc, i) => acc + i.cantidad, 0), [items]);
   const totalEstimado = useMemo(
     () =>
-      items.reduce((acc, i) => acc + (resolverPrecioUnitario(i, i.cantidad).precio ?? 0) * i.cantidad, 0),
+      items.reduce((acc, i) => acc + (resolverPrecioUnitario(i, i.cantidad, totalArbustivas(items)).precio ?? 0) * i.cantidad, 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `vigente` cambia los precios mayoristas
     [items, vigente]
   );

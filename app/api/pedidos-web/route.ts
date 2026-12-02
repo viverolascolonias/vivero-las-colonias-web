@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { cargarCatalogo } from "@/lib/catalogo";
 import { getProductos } from "@/lib/productos";
-import { resolverPrecioUnitario } from "@/lib/precios";
+import { resolverPrecioUnitario, totalArbustivas } from "@/lib/precios";
 
 // Copia del pedido del carrito para la bandeja «Pedidos web (por revisar)» del
 // ERP. El cliente SIEMPRE envía su pedido por WhatsApp; esto es un aviso extra
@@ -31,11 +31,17 @@ export async function POST(req: Request) {
   const items = [];
   let total = 0;
   let totalCompleto = true;
+  const lineas = [];
   for (const i of p.items as { productoId?: unknown; cantidad?: unknown }[]) {
     const prod = typeof i?.productoId === "string" ? porId.get(i.productoId) : undefined;
     const cantidad = Number(i?.cantidad);
     if (!prod || !prod.disponible || !Number.isInteger(cantidad) || cantidad < 1 || cantidad > 5000) return NO(422, "producto no disponible");
-    const { precio } = resolverPrecioUnitario(prod, cantidad);
+    lineas.push({ prod, cantidad });
+  }
+  // Promoción y tramos mayoristas sobre el total de arbustivas del pedido.
+  const arbustivas = totalArbustivas(lineas.map((l) => ({ subcategoria: l.prod.subcategoria, cantidad: l.cantidad })));
+  for (const { prod, cantidad } of lineas) {
+    const { precio } = resolverPrecioUnitario(prod, cantidad, arbustivas);
     if (precio == null) totalCompleto = false;
     else total += precio * cantidad;
     items.push({ productoId: prod.id, cantidad, precio });

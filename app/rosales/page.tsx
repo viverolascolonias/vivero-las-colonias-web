@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FranjaPromocion from "@/app/components/promo/FranjaPromocion";
 import CategoriaRosalSeccion from "@/app/components/catalogo/CategoriaRosalSeccion";
 import Container from "@/app/components/ui/Container";
 import JsonLd from "@/app/components/ui/JsonLd";
@@ -26,6 +27,7 @@ const FAQ = [
 export default function RosalesPage() {
   return (
     <>
+      <FranjaPromocion />
       <CategoriaRosalSeccion
         ruta="/rosales"
         migas={[{ label: "Inicio", href: "/" }, { label: "Rosales" }]}

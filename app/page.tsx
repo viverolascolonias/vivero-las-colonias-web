@@ -1,3 +1,4 @@
+import FranjaPromocion from "@/app/components/promo/FranjaPromocion";
 import Hero from "@/app/components/home/Hero";
 import RosalesDestacados from "@/app/components/home/RosalesDestacados";
 import GuiasTeaser from "@/app/components/home/GuiasTeaser";
@@ -9,6 +10,7 @@ import ContactoTeaser from "@/app/components/home/ContactoTeaser";
 export default function HomePage() {
   return (
     <>
+      <FranjaPromocion enlace />
       <Hero />
       <RosalesDestacados />
       <GuiasTeaser />

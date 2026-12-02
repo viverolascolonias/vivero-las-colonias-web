@@ -1,5 +1,5 @@
 import { formatCLP } from "@/lib/format";
-import { resolverPrecioUnitario } from "@/lib/precios";
+import { resolverPrecioUnitario, totalArbustivas } from "@/lib/precios";
 import type { ItemCarrito } from "@/app/components/carrito/CarritoContext";
 
 export type TipoEntregaWeb = "despacho" | "retiro" | "transporte";
@@ -67,11 +67,24 @@ function esRosal(item: ItemCarrito): boolean {
   return FORMAS_ROSAL.includes(item.subcategoria ?? "");
 }
 
-function lineaPrecio(item: ItemCarrito): string {
-  const { precio, tramo } = resolverPrecioUnitario(item, item.cantidad);
+function lineaPrecio(item: ItemCarrito, arbustivas: number): string {
+  const { precio } = resolverPrecioUnitario(item, item.cantidad, arbustivas);
   if (precio == null) return `${item.cantidad} x A confirmar`;
-  const sufijoTramo = tramo ? ` (${tramo})` : "";
-  return `${item.cantidad} x ${formatCLP(precio)}${sufijoTramo} = ${formatCLP(precio * item.cantidad)}`;
+  // El nombre del tramo (promoción, mayorista) NO va en esta línea: el
+  // importador del ERP solo reconoce "N x $P = $T" al final. Se informa en
+  // «Observaciones» (ver notaTramos), que el ERP guarda en el pedido.
+  return `${item.cantidad} x ${formatCLP(precio)} = ${formatCLP(precio * item.cantidad)}`;
+}
+
+/** Nota con los precios especiales aplicados (promoción o mayorista), o null. */
+function notaTramos(items: ItemCarrito[], arbustivas: number): string | null {
+  const tramos = new Set<string>();
+  for (const i of items) {
+    const { precio, tramo } = resolverPrecioUnitario(i, i.cantidad, arbustivas);
+    if (tramo && precio != null) tramos.add(`${tramo} ${formatCLP(precio)} c/u`);
+  }
+  if (tramos.size === 0) return null;
+  return `Observaciones: precio especial en rosales arbustivos (${[...tramos].join(" · ")})`;
 }
 
 /** Arma el texto del pedido para enviar por WhatsApp — el cliente nunca
@@ -82,14 +95,15 @@ export function construirMensajeWhatsApp(
   datos: DatosClienteWeb,
   referencia: string
 ): string {
+  const arbustivas = totalArbustivas(items);
   const totalEstimado = items.reduce(
-    (acc, i) => acc + (resolverPrecioUnitario(i, i.cantidad).precio ?? 0) * i.cantidad,
+    (acc, i) => acc + (resolverPrecioUnitario(i, i.cantidad, arbustivas).precio ?? 0) * i.cantidad,
     0
   );
-  const hayPreciosPorConfirmar = items.some((i) => resolverPrecioUnitario(i, i.cantidad).precio == null);
+  const hayPreciosPorConfirmar = items.some((i) => resolverPrecioUnitario(i, i.cantidad, arbustivas).precio == null);
 
   const lineasProductos = items
-    .map((i) => `${esRosal(i) ? "🌹" : "🌿"} ${i.nombre}${i.subcategoria ? ` (${i.subcategoria})` : ""} — ${lineaPrecio(i)}`)
+    .map((i) => `${esRosal(i) ? "🌹" : "🌿"} ${i.nombre}${i.subcategoria ? ` (${i.subcategoria})` : ""} — ${lineaPrecio(i, arbustivas)}`)
     .join("\n");
 
   const lineasEntrega = [`Tipo: ${LABEL_TIPO_ENTREGA[datos.tipoEntrega]}`];
@@ -122,6 +136,7 @@ export function construirMensajeWhatsApp(
     lineasProductos,
     ``,
     `*Total estimado: ${formatCLP(totalEstimado)}*`,
+    notaTramos(items, arbustivas),
     ``,
     `⚠️ Este es un pedido preliminar${hayPreciosPorConfirmar ? ", con precios por confirmar" : ""}. El total, el stock disponible y la forma de despacho quedan sujetos a confirmación del vivero. Nos pondremos en contacto a la brevedad para confirmar tu pedido — este mensaje no constituye una compra confirmada.`,
   ]
