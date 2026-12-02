@@ -298,7 +298,23 @@ pago: ningún servicio puede cobrar; al llegar a un límite Cloudflare rechaza
 | Email Routing (contacto@ → Gmail) | Free | $0 | incluido | — |
 | Cloudflare Images (respaldo de /_next/image) | Free | $0 | 5.000 transformaciones únicas/mes | casi 0 (fotos ya optimizadas al compilar) |
 
-Capacidad: con 1 solicitud de Worker por página vista, el cupo diario permite
-~90.000 páginas vistas/día además del ERP; las alertas al 50/75/90 % avisan
-antes (al conectar el token de solo lectura). NO activar en el panel nada que
+Capacidad (MEDIDA el 02-12-2026, no supuesta; documentación oficial: 100.000
+solicitudes/día por cuenta, se reinicia 00:00 UTC, Error 1027 al superarlo;
+los archivos estáticos no cuentan salvo con `run_worker_first`, que NO se usa):
+- Web, visita con compra (portada → Rosales → ficha → carrito → enviar):
+  5 solicitudes de Worker + 1 de la copia a la bandeja (≈ 6; 83 archivos
+  estáticos gratis). Visita de solo mirar 3 páginas: ≈ 3.
+- Además cuentan: buscadores y bots (1 por página que piden), rutas
+  inexistentes que prueban los bots (404), robots.txt, sitemap.xml y vistas
+  previas de enlaces (/images/...). Una llamada de la web al ERP por service
+  binding puede contar también (se calcula como si contara).
+- Fijo diario: tareas programadas ≈ 720 (+ ≈ 576 llamadas web→ERP).
+- ERP (sirve sus propios archivos desde el Worker): sesión con ingreso + 5
+  pantallas = 152 solicitudes; un día de uso intenso ≈ 2.000–6.000.
+- Disponible para la web: ≈ 90.000/día → del orden de 15.000–30.000 visitas
+  diarias (según páginas por visita y tráfico de bots). Uso real 01-12: 1.614.
+- Al 100 % se bloquean TODOS los Workers de la cuenta (web y ERP) hasta las
+  00:00 UTC: por eso las alertas al 50/75/90 % (requieren el token de solo
+  lectura).
+NO activar en el panel nada que
 pida plan pago (Workers Paid, Argo, Load Balancing, Images Paid, etc.).
