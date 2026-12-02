@@ -276,3 +276,29 @@ Chile (sección 6); Vercel sigue intacto mientras dure el seguimiento.
   Trepadora" (Agotado, visible en la web nueva por decisión de la dueña);
   0 bloqueos. noindex solo en workers.dev.
 - Zona a importar: `docs/zona-cloudflare-viverolascolonias.cl.txt` (TXT + CAA).
+
+### 15.5 Costos y límites gratuitos después de migrar (verificado 02-12-2026)
+
+Costo adicional de la migración: **$0**. La cuenta Cloudflare no tiene medio de
+pago: ningún servicio puede cobrar; al llegar a un límite Cloudflare rechaza
+(no factura). NIC Chile: solo la renovación anual del dominio que ya se paga hoy
+(no cambia). Vercel Hobby: gratis (se mantiene como respaldo).
+
+| Servicio usado | Plan | Costo | Límite gratuito | Uso real (01-12-2026, día completo) |
+|---|---|---|---|---|
+| Zona DNS `viverolascolonias.cl` | Cloudflare Free | $0 | consultas DNS ilimitadas | — (hoy en Vercel DNS) |
+| Certificados SSL (Universal SSL, apex + www) | Free | $0 | incluido | — |
+| Custom Domains del Worker `vivero-web` | Workers Free | $0 | incluido | — |
+| Solicitudes a Workers (web + ERP, toda la cuenta) | Workers Free | $0 | 100.000/día | 1.614 (1,6 %) |
+| Archivos estáticos de la web (JS, CSS, fotos) | Static Assets | $0 | ilimitados, no cuentan | — |
+| Base D1 (ERP) | D1 Free | $0 | 100.000 escrituras · 5.000.000 lecturas/día · 5 GB | 77 escrituras · 410.856 lecturas (8 %) · 0,8 MB |
+| KV (fotos, catálogo, respaldos) | KV Free | $0 | 100.000 lecturas · 1.000 escrituras/día · 1 GB | 4.473 lecturas · 2 escrituras |
+| Workers Builds (publicación desde GitHub) | Free | $0 | 3.000 min/mes | ≤ ~300 min/mes previstos (tope automático de 40 recompilaciones por fotos) |
+| Tareas programadas | Workers Free | $0 | 5 por cuenta | 4 |
+| Email Routing (contacto@ → Gmail) | Free | $0 | incluido | — |
+| Cloudflare Images (respaldo de /_next/image) | Free | $0 | 5.000 transformaciones únicas/mes | casi 0 (fotos ya optimizadas al compilar) |
+
+Capacidad: con 1 solicitud de Worker por página vista, el cupo diario permite
+~90.000 páginas vistas/día además del ERP; las alertas al 50/75/90 % avisan
+antes (al conectar el token de solo lectura). NO activar en el panel nada que
+pida plan pago (Workers Paid, Argo, Load Balancing, Images Paid, etc.).
