@@ -258,3 +258,21 @@ Reversión: desactivar Email Routing (vuelve a no recibir, como hoy).
 
 Reversión en cualquier momento: volver a poner `ns1/ns2.vercel-dns.com` en NIC
 Chile (sección 6); Vercel sigue intacto mientras dure el seguimiento.
+
+### 15.4 Verificación previa repetida el 02-12-2026 (solo lectura)
+- DNS público (DoH): NS `ns1/ns2.vercel-dns.com` (TTL 6 h); A apex/www a Vercel;
+  TXT `google-site-verification=…` (copiar idéntico); CAA `letsencrypt.org`,
+  `sectigo.com`, `pki.goog` (agregar `ssl.com` para Cloudflare); comodín `*`
+  a Vercel; SIN MX/SPF/DKIM/DMARC (no hay correo que interrumpir); sin DNSSEC.
+- Certificados actuales: Let's Encrypt (apex y www), vencen 20-01-2027. En
+  Cloudflare, Universal SSL emite el suyo al activar la zona (CAA lo permite).
+- Redirecciones actuales: `http://` → `https://` con 308 (Vercel); apex y www
+  responden 200 sin redirigir entre sí; canonical = `https://viverolascolonias.cl`.
+  El Worker replica: http → https (301, equivalente para SEO) y sirve ambos.
+- HSTS: `max-age=63072000` en ambos sitios (el Worker de producción lo envía igual).
+- SEO: `verificar-antes-de-migrar.mjs` → 86/86 URLs del sitemap oficial
+  responden 200; 78 idénticas (texto, title, description, canonical, Open
+  Graph, enlaces de WhatsApp); 8 difieren solo por la ficha "Freedom
+  Trepadora" (Agotado, visible en la web nueva por decisión de la dueña);
+  0 bloqueos. noindex solo en workers.dev.
+- Zona a importar: `docs/zona-cloudflare-viverolascolonias.cl.txt` (TXT + CAA).
