@@ -52,7 +52,7 @@ export default function ProductoCard({ producto, imagen }: { producto: Producto;
       </div>
 
       <Link href={href} className="block p-5">
-        <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           {producto.subcategoria && (
             // En la tarjeta, "Bolsa diámetro 26 cm" se abrevia para que quepa en una línea.
             <Badge tone="sage">{producto.subcategoria.replace(/^Bolsa diámetro /i, "Bolsa Ø ")}</Badge>

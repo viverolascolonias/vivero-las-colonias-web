@@ -29,7 +29,7 @@ export default function PrecioOferta({ producto, grande = false }: { producto: P
         <s className="text-[var(--color-ink-soft)]" aria-label={`Precio habitual ${formatCLP(producto.precio!)}`}>
           {formatCLP(producto.precio!)}
         </s>{" "}
-        <b className={`font-medium text-[var(--color-forest-dark)] ${grande ? "text-2xl" : ""}`}>{formatCLP(promo.precio)} c/u</b>{" "}
+        <b className={`whitespace-nowrap font-medium text-[var(--color-forest-dark)] ${grande ? "text-2xl" : ""}`}>{formatCLP(promo.precio)} c/u</b>{" "}
         <span className="ml-1 inline-flex items-center rounded-full border border-[var(--color-border)] px-2 py-0.5 align-middle text-[10px] font-medium uppercase tracking-wide text-[var(--color-earth)]">
           Oferta navideña
         </span>

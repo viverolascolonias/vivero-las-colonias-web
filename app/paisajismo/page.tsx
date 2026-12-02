@@ -174,6 +174,8 @@ export default function PaisajismoPage() {
           ))}
         </div>
 
+        {/* Separación entre los estilos y los servicios (en iPhone quedaban pegados). */}
+        <div className="mt-20 md:mt-24" aria-hidden />
         <SectionHeading
           eyebrow="Qué hacemos"
           title="Nuestros servicios de paisajismo"
