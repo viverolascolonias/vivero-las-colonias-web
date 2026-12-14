@@ -22,20 +22,20 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-cream-50)]/90 backdrop-blur">
       <Container className="flex h-20 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 md:gap-3 min-w-0" aria-label="Vivero Las Colonias — Inicio">
+        <Link href="/" className="flex items-center gap-2 md:gap-3 min-w-0">
           <Image
             src="/logo-vivero-las-colonias-verde.png"
-            alt="Vivero Las Colonias"
+            alt=""
             width={1024}
             height={1024}
             priority
             className="h-9 w-9 md:h-14 md:w-14 shrink-0"
           />
           <span className="flex min-w-0 flex-col leading-none">
-            <span className="font-[var(--font-heading)] text-base md:text-xl font-medium text-[var(--color-forest-dark)] whitespace-nowrap">
+            <span className="font-[var(--font-heading)] text-[13px] min-[360px]:text-base md:text-xl font-medium text-[var(--color-forest-dark)] whitespace-nowrap">
               Vivero Las Colonias
             </span>
-            <span className="mt-1 text-[9px] md:text-[10px] tracking-[0.2em] md:tracking-[0.25em] uppercase text-[var(--color-ink-soft)] whitespace-nowrap">
+            <span className="mt-1 text-[8px] min-[360px]:text-[9px] md:text-[10px] tracking-[0.15em] min-[360px]:tracking-[0.2em] md:tracking-[0.25em] uppercase text-[var(--color-ink-soft)] whitespace-nowrap">
               Rosales &amp; Paisajismo
             </span>
           </span>
@@ -53,11 +53,11 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2 min-[360px]:gap-4">
           <Link
             href="/carrito"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-forest-dark)] hover:bg-[var(--color-cream-200)]"
-            aria-label="Ver carrito"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-forest-dark)] hover:bg-[var(--color-cream-200)]"
+            aria-label={cantidadTotal > 0 ? `Ver carrito (${cantidadTotal} ${cantidadTotal === 1 ? "producto" : "productos"})` : "Ver carrito"}
           >
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L20 8H6" strokeLinecap="round" strokeLinejoin="round" />
@@ -73,8 +73,10 @@ export default function Header() {
 
           <button
             type="button"
-            className="md:hidden flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-forest-dark)]"
-            aria-label="Abrir menú"
+            className="md:hidden flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-forest-dark)]"
+            aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={abierto}
+            aria-controls="menu-movil"
             onClick={() => setAbierto((v) => !v)}
           >
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -89,7 +91,7 @@ export default function Header() {
       </Container>
 
       {abierto && (
-        <nav className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-cream-50)]">
+        <nav id="menu-movil" aria-label="Menú principal" className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-cream-50)]">
           <Container className="flex flex-col py-4">
             {NAV.map((item) => (
               <Link

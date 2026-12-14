@@ -29,7 +29,7 @@ export default function ContactoForm() {
           id="nombre"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
-          className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-cream-50)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-forest)]"
+          className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-cream-50)] px-4 py-2.5 text-base md:text-sm outline-none focus:border-[var(--color-forest)]"
           placeholder="Tu nombre"
         />
       </div>
@@ -42,7 +42,7 @@ export default function ContactoForm() {
           value={mensaje}
           onChange={(e) => setMensaje(e.target.value)}
           rows={4}
-          className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-cream-50)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-forest)]"
+          className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-cream-50)] px-4 py-2.5 text-base md:text-sm outline-none focus:border-[var(--color-forest)]"
           placeholder="Cuéntanos qué necesitas…"
         />
       </div>

@@ -15,7 +15,7 @@ import { formatCLP } from "@/lib/format";
 import type { ItemCarrito } from "@/app/components/carrito/CarritoContext";
 
 const CAMPO =
-  "w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-cream-50)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-forest)]";
+  "w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-cream-50)] px-4 py-2.5 text-base md:text-sm outline-none focus:border-[var(--color-forest)]";
 const LABEL = "mb-1.5 block text-sm text-[var(--color-ink-soft)]";
 
 const VACIO: DatosClienteWeb = {

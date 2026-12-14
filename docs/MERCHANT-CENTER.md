@@ -73,3 +73,35 @@ productos. Tras la migración, ambos salen del mismo catálogo.
    verificar y reclamar el sitio (usa la misma verificación de Search Console),
    configurar envíos y devoluciones con datos reales, y agregar fuente de
    productos → «Archivo en URL» → la dirección del feed, descarga diaria.
+
+## Verificaciones adicionales (14-12-2026, segunda pasada)
+
+- Categoría: 985 = «Home & Garden > Plants» (Casa y jardín > Plantas), válida.
+  Google recomienda la más específica; las subcategorías (p. ej. 6762 «Indoor
+  & Outdoor Plants») no se usaron porque no se pudo leer el archivo oficial de
+  taxonomía desde la sesión. Ajustable en `CATEGORIA_GOOGLE` (lib/feedGoogle.ts).
+- Atributos para Chile (fichas gratuitas): id, title, description, link,
+  image_link, availability, price (CLP), brand → incluidos. `condition` solo es
+  obligatorio en usados/reacondicionados. GTIN/MPN: no existen →
+  identifier_exists=no. Envíos y devoluciones: Google los pide para mostrar esa
+  información; se configuran en la cuenta (o en Search Console) con datos
+  reales de la dueña — NO se inventaron.
+- Correspondencia feed ↔ ficha: el feed usa exactamente los mismos datos que la
+  ficha (mismo catálogo, mismo título, mismo enlace canonical, mismo JSON-LD
+  Offer con precio y availability). Validador con `[catalogo-ERP]` compara
+  precio/disponibilidad/id contra el ERP.
+- RIESGO durante promociones: la ficha de arbustivas muestra el precio
+  promocional ($5.200 desde 6 unidades) en grande junto al habitual tachado,
+  mientras feed y JSON-LD informan el precio de 1 unidad ($7.000–$8.000). Google
+  podría ver un «precio distinto». Por eso el feed se registra después de la
+  promoción de Navidad o se acepta revisar advertencias.
+- Fotos: `?diagnostico=fotos` lista cada foto del feed, si el ERP la publica y si
+  la web tiene copia (se sirve aunque el ERP esté caído). Con el sitio publicado:
+  `node scripts/nube/validar-feed-google.mjs <feed> --fotos` (HEAD 200 image/*).
+  Desde las sesiones de Claude *.workers.dev está bloqueado: la comprobación
+  HTTP de fotos queda para el momento de la publicación/migración.
+- ERP desconectado (probado en local con ERP simulado):
+  - < 6 h: el feed sigue entregando la última copia válida (200).
+  - > 6 h, o si solo queda el catálogo de respaldo del código: 503 + Retry-After
+    (Google conserva su última descarga correcta y reintenta; no recibe datos
+    posiblemente viejos). `?diagnostico=1` → `feedEntregado`, `frescura`.

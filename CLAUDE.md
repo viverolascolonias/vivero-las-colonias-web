@@ -83,6 +83,22 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
   recuperación quedan en Workers Logs como `[sync-erp] ...`. Todo visible en
   `/api/estado-catalogo` → `ultimaSincronizacion`.
 
+## Protección de ventas — frescura del catálogo (14-12-2026)
+
+- `frescuraCatalogo()` (lib/catalogo.ts): desactualizado si el ERP falla hace
+  > 20 min, si no hay revisión exitosa hace > 90 min (latido
+  `catalogo/revisado`, ≤1 escritura/h) o si solo hay catálogo incluido.
+- El catálogo SIEMPRE sigue visible (última copia válida). /api/carrito entrega
+  `frescura`; el carrito muestra aviso y el mensaje de WhatsApp agrega
+  «Precios y disponibilidad en actualización…». /api/pedidos-web agrega
+  `avisoCatalogo` (lo decide el servidor) y el ERP lo muestra en rojo en la
+  bandeja. La web nunca confirma ventas: el ERP recalcula con sus precios al
+  importar. Feed de Google: 503 tras 6 h desactualizado.
+- Promoción: `desde` opcional (inicio) y fechas con hora de Chile real
+  (America/Santiago, horario de verano) en lib/precios.ts y en el ERP.
+  Textos de la etiqueta de oferta y de la nota del pedido salen del ERP
+  (titulo/nombre), no del código.
+
 ## Google Merchant Center (14-12-2026)
 
 - `/feed/google.xml` (lib/feedGoogle.ts + app/feed/google.xml/route.ts), desde el

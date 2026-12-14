@@ -1,4 +1,4 @@
-import { cargarCatalogo } from "@/lib/catalogo";
+import { cargarCatalogo, frescuraCatalogo } from "@/lib/catalogo";
 import { catalogoCarrito } from "@/lib/carritoServidor";
 
 // Precios y disponibilidad VIGENTES para revalidar el carrito justo antes de
@@ -6,5 +6,6 @@ import { catalogoCarrito } from "@/lib/carritoServidor";
 // cada página); nunca stock, costos ni datos de clientes.
 export async function GET() {
   await cargarCatalogo();
-  return Response.json(catalogoCarrito(), { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  const f = await frescuraCatalogo();
+  return Response.json({ ...catalogoCarrito(), frescura: { alDia: f.alDia, revisado: f.revisado } }, { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }

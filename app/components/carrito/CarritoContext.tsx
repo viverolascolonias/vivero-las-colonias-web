@@ -20,6 +20,8 @@ export type CatalogoCarrito = {
   preciosVigentes: Record<string, number | null>;
   solicitables: string[];
   preciosMayoristas: PreciosMayoristas;
+  /** Solo en /api/carrito: false = la web no está al día con el ERP. */
+  frescura?: { alDia: boolean; revisado: string | null };
 };
 
 /** Mientras LIMITAR_POR_STOCK esté apagado, ningún producto activo del
@@ -61,6 +63,8 @@ type CarritoContextValue = {
   revalidar: () => Promise<CambioCarrito[] | null>;
   /** Momento (ms) de la última revalidación exitosa. */
   ultimaValidacion: () => number;
+  /** false si en la última revalidación el catálogo no estaba al día con el ERP. */
+  catalogoAlDia: boolean;
 };
 
 const CarritoContext = createContext<CarritoContextValue | null>(null);
@@ -179,6 +183,7 @@ export function CarritoProvider({ children, catalogo }: { children: React.ReactN
         cantidadTotal,
         totalEstimado,
         revalidar,
+        catalogoAlDia: vigente.frescura?.alDia !== false,
         ultimaValidacion: () => validado.current,
       }}
     >

@@ -117,7 +117,7 @@ export default function PaisajismoPage() {
                 keyword) era un <p> suelto separado del <h1>. Mismo diseño
                 visual, mismas clases, solo se fusiona en un único encabezado. */}
             <h1 className="text-[var(--color-cream-50)]">
-              <span className="block mb-3 text-xs font-medium tracking-[0.2em] uppercase">Paisajismo</span>
+              <span className="block mb-3 text-xs font-medium tracking-[0.2em] uppercase">Paisajismo</span>{" "}
               <span className="block text-4xl md:text-5xl font-medium">Diseñamos espacios que cobran vida</span>
             </h1>
             <p className="mt-4 text-[var(--color-cream-100)]">

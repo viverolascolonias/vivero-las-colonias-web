@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { cargarCatalogo } from "@/lib/catalogo";
+import { cargarCatalogo, frescuraCatalogo } from "@/lib/catalogo";
 import { getProductos } from "@/lib/productos";
 import { resolverPrecioUnitario, totalArbustivas } from "@/lib/precios";
 import { costoEmbalaje, type TipoEntregaWeb } from "@/lib/entrega";
@@ -51,7 +51,13 @@ export async function POST(req: Request) {
   const tipo = (p.cliente as { tipoEntrega?: unknown } | undefined)?.tipoEntrega;
   if (tipo === "retiro" || tipo === "transporte" || tipo === "despacho")
     total += costoEmbalaje(tipo as TipoEntregaWeb, lineas.reduce((s, l) => s + l.cantidad, 0));
-  const cuerpo = JSON.stringify({ referencia: p.referencia, cliente: p.cliente, items, totalEstimado: totalCompleto ? total : null, mensaje: p.mensaje });
+  // Protección de ventas: si el catálogo de la web no está al día con el ERP,
+  // la bandeja lo marca para revisar precio y disponibilidad antes de confirmar
+  // (lo decide el servidor, no el navegador).
+  const f = await frescuraCatalogo();
+  const fecha = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("es-CL", { timeZone: "America/Santiago" }) : "sin dato");
+  const avisoCatalogo = f.alDia ? undefined : `Sin sincronizar desde ${fecha(f.desactualizadoDesde)} (${f.motivo ?? "ERP sin respuesta"}); última revisión correcta: ${fecha(f.revisado)}`;
+  const cuerpo = JSON.stringify({ referencia: p.referencia, cliente: p.cliente, items, totalEstimado: totalCompleto ? total : null, mensaje: p.mensaje, ...(avisoCatalogo ? { avisoCatalogo } : {}) });
   // Por la red interna (service binding; host "interno", inalcanzable desde Internet).
   const { CATALOGO_URL: base, ERP } = env as unknown as { CATALOGO_URL?: string; ERP?: Fetcher };
   if (!ERP && !base) return NO(503, "sin ERP");

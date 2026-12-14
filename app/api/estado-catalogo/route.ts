@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { cargarCatalogo, copiarFotosPendientes, estadoSincronizacion, pedirReconstruccionSiFaltanFotos, sincronizarConErp } from "@/lib/catalogo";
+import { cargarCatalogo, copiarFotosPendientes, estadoSincronizacion, frescuraCatalogo, pedirReconstruccionSiFaltanFotos, sincronizarConErp } from "@/lib/catalogo";
 
 // Diagnóstico público y sin datos privados: de dónde viene el catálogo que
 // muestra la web ("erp" = copia al día del ERP, "copia-kv" = el ERP falló en
@@ -17,6 +17,7 @@ export async function GET(req: Request) {
   const fotosPendientes = interna ? await copiarFotosPendientes(c).catch(() => -1) : null;
   const reconstruccion = interna ? await pedirReconstruccionSiFaltanFotos(c).catch(() => "error") : null;
   const { estado, pendiente } = await estadoSincronizacion();
+  const frescura = await frescuraCatalogo();
   return Response.json(
     {
       origen: c.origen,
@@ -25,6 +26,7 @@ export async function GET(req: Request) {
       productos: c.productos.length,
       descontinuados: c.descontinuados.length,
       fotos: Object.keys(c.imagenes).length,
+      frescura,
       ultimaSincronizacion: estado,
       cambioMasivoPendiente: pendiente ? { motivo: pendiente.motivo, confirmaciones: pendiente.vistas, desde: pendiente.desde } : null,
       ...(interna ? { sync, fotosPendientes, reconstruccion } : {}),

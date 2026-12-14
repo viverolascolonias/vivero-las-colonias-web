@@ -20,7 +20,7 @@ import {
 type Paso = "carrito" | "datos" | "confirmado";
 
 export default function CarritoPage() {
-  const { items, actualizarCantidad, quitarItem, totalEstimado, vaciar, revalidar, ultimaValidacion } = useCarrito();
+  const { items, actualizarCantidad, quitarItem, totalEstimado, vaciar, revalidar, ultimaValidacion, catalogoAlDia } = useCarrito();
   const [paso, setPaso] = useState<Paso>("carrito");
   // Antes de pedir los datos (y, si pasó un rato, antes de enviar) se
   // revalidan precios y disponibilidad con el catálogo vigente del ERP.
@@ -58,7 +58,7 @@ export default function CarritoPage() {
       }
     }
     const ref = generarReferenciaPedido();
-    const mensaje = construirMensajeWhatsApp(items, datos, ref);
+    const mensaje = construirMensajeWhatsApp(items, datos, ref, !catalogoAlDia);
     // Copia para la bandeja «Por revisar» del vivero (no bloquea: si falla, el
     // pedido igual va por WhatsApp). sendBeacon sobrevive al cambio de página.
     try {
@@ -80,6 +80,16 @@ export default function CarritoPage() {
     vaciar();
   }
 
+  // Protección de ventas: si la web no pudo confirmar sus datos con el ERP, el
+  // catálogo sigue visible y el pedido se puede enviar, pero se avisa que el
+  // vivero confirmará precio y disponibilidad (nada se cobra desde la web).
+  const avisoCatalogo = !catalogoAlDia && (
+    <div role="status" className="mb-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-cream-100)] p-4 text-sm text-[var(--color-forest-dark)]">
+      <p className="font-medium">Estamos actualizando precios y disponibilidad.</p>
+      <p className="mt-1">Puedes enviar tu pedido igual: te confirmaremos por WhatsApp el precio y la disponibilidad de cada planta antes de cualquier pago.</p>
+    </div>
+  );
+
   const avisoCambios = cambios.length > 0 && (
     <div role="status" className="mb-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-cream-100)] p-4 text-sm text-[var(--color-forest-dark)]">
       <p className="font-medium">Actualizamos tu carrito con los precios y la disponibilidad vigentes:</p>
@@ -95,7 +105,7 @@ export default function CarritoPage() {
         ))}
       </ul>
       {items.length > 0 && (
-        <p className="mt-2">Revisa el total y vuelve a presionar &quot;Enviar pedido por WhatsApp&quot;.</p>
+        <p className="mt-2">Revisa el total y vuelve a presionar el botón para continuar.</p>
       )}
     </div>
   );
@@ -121,7 +131,7 @@ export default function CarritoPage() {
   if (items.length === 0) {
     return (
       <Container className="py-24 text-center">
-        <div className="mx-auto max-w-xl text-left">{avisoCambios}</div>
+        <div className="mx-auto max-w-xl text-left">{avisoCambios}{avisoCatalogo}</div>
         <h1 className="text-3xl font-medium text-[var(--color-forest-dark)]">Tu carrito está vacío</h1>
         <p className="mt-3 text-[var(--color-ink-soft)]">Aún no has agregado rosales ni plantas.</p>
         <LinkButton href="/rosales" className="mt-8">
@@ -139,6 +149,7 @@ export default function CarritoPage() {
         {paso === "carrito" && (
           <>
             {avisoCambios}
+            {avisoCatalogo}
             <ul className="divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-[var(--color-cream-50)]">
               {items.map((item) => {
                 const enMaximo = LIMITAR_POR_STOCK && item.cantidad >= item.stock;
@@ -220,7 +231,7 @@ export default function CarritoPage() {
 
             <div className="mt-6 space-y-3">
               <Button onClick={continuarADatos} disabled={validando} className="w-full">
-                {validando ? "Revisando precios y disponibilidad…" : "Enviar pedido por WhatsApp"}
+                {validando ? "Revisando precios y disponibilidad…" : "Continuar con mis datos"}
               </Button>
               <p className="text-center text-xs text-[var(--color-ink-soft)]">
                 No hay pago en línea. Completas tus datos de entrega y te contactamos por WhatsApp para
@@ -231,6 +242,7 @@ export default function CarritoPage() {
           </>
         )}
 
+        {paso === "datos" && avisoCatalogo}
         {paso === "datos" && (
           <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-cream-50)] p-6">
             <div className="mb-6 flex items-center justify-between">

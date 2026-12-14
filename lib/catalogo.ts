@@ -73,6 +73,15 @@ export type Catalogo = {
 const CLAVE_KV = "catalogo/ultimo-valido";
 const CLAVE_ESTADO = "catalogo/estado-sync";
 const CLAVE_PENDIENTE = "catalogo/pendiente";
+/** Latido: última revisión EXITOSA contra el ERP (≤ 1 escritura por hora). */
+const CLAVE_REVISADO = "catalogo/revisado";
+const LATIDO_CADA_MS = 60 * 60_000;
+/** Catálogo "desactualizado" si el ERP falla hace más de 20 min, o si no hay
+ * una revisión exitosa hace más de 90 min (p. ej. la tarea programada se detuvo). */
+export const DESACTUALIZADO_FALLA_MS = 20 * 60_000;
+export const DESACTUALIZADO_LATIDO_MS = 90 * 60_000;
+/** El feed de Google deja de entregarse (503) tras 6 h desactualizado. */
+export const FEED_MAX_DESACTUALIZADO_MS = 6 * 3600_000;
 const DURACION_MS = 2 * 60_000;
 const ESPERA_ERP_MS = 4_000;
 const ESPERA_ERP_REINTENTO_MS = 8_000;
@@ -158,6 +167,7 @@ export function validarCatalogo(c: unknown): string | null {
   if (pr !== null && pr !== undefined) {
     if (typeof pr !== "object" || !esPrecio(pr.precio) || !Number.isInteger(pr.cantidadMinima) || (pr.cantidadMinima as number) < 1) return "promoción inválida";
     if (typeof pr.hasta !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(pr.hasta) || typeof pr.nombre !== "string") return "promoción inválida";
+    if (pr.desde !== undefined && (typeof pr.desde !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(pr.desde))) return "promoción inválida";
     for (const k of ["titulo", "textoPrincipal", "textoSecundario", "textoPie"]) if (typeof pr[k] !== "string") return "promoción inválida";
   }
   if (x.descontinuados !== undefined) {
@@ -257,6 +267,54 @@ async function registrarEstado(kv: KVNamespace, ok: boolean, detalle?: string): 
   await kv.put(CLAVE_ESTADO, JSON.stringify(estado));
 }
 
+/** Registra una revisión exitosa contra el ERP, como máximo 1 vez por hora. */
+async function latido(kv: KVNamespace): Promise<void> {
+  const previo = await kv.get(CLAVE_REVISADO).catch(() => null);
+  const t = previo ? Date.parse(previo) : NaN;
+  if (Number.isFinite(t) && Date.now() - t < LATIDO_CADA_MS) return;
+  await kv.put(CLAVE_REVISADO, new Date().toISOString()).catch(() => {});
+}
+
+export type Frescura = {
+  /** true = el catálogo de la web coincide con el ERP (revisado hace poco). */
+  alDia: boolean;
+  /** Última revisión exitosa conocida (ISO) o null. */
+  revisado: string | null;
+  /** Desde cuándo está desactualizado (ISO), solo si alDia = false. */
+  desactualizadoDesde?: string;
+  motivo?: string;
+};
+let frescuraCache: { valor: Frescura; hasta: number } | null = null;
+
+/** ¿Está al día el catálogo? Lo usan el carrito, la bandeja de pedidos y el
+ * feed de Google. Caché de 60 s por instancia (lecturas KV). */
+export async function frescuraCatalogo(): Promise<Frescura> {
+  if (frescuraCache && Date.now() < frescuraCache.hasta) return frescuraCache.valor;
+  const kv = entorno().ARCHIVOS;
+  let valor: Frescura;
+  if (!kv) {
+    valor = actual.origen === "incluido" ? { alDia: false, revisado: null, motivo: "sin conexión con el ERP (catálogo de respaldo)" } : { alDia: true, revisado: null };
+  } else {
+    const [estado, revisado] = await Promise.all([
+      kv.get<EstadoSync>(CLAVE_ESTADO, "json").catch(() => null),
+      kv.get(CLAVE_REVISADO).catch(() => null),
+    ]);
+    const ahora = Date.now();
+    const tRev = revisado ? Date.parse(revisado) : NaN;
+    if (actual.origen === "incluido") {
+      valor = { alDia: false, revisado, desactualizadoDesde: estado && !estado.ok ? estado.desde : undefined, motivo: "catálogo de respaldo (sin copia del ERP)" };
+    } else if (estado && !estado.ok && ahora - Date.parse(estado.desde) > DESACTUALIZADO_FALLA_MS) {
+      valor = { alDia: false, revisado, desactualizadoDesde: estado.desde, motivo: estado.detalle ?? "el ERP no responde" };
+    } else if (Number.isFinite(tRev) && ahora - tRev > DESACTUALIZADO_LATIDO_MS) {
+      valor = { alDia: false, revisado, desactualizadoDesde: new Date(tRev + LATIDO_CADA_MS).toISOString(), motivo: "sin revisiones recientes del ERP" };
+    } else {
+      valor = { alDia: true, revisado };
+    }
+  }
+  frescuraCache = { valor, hasta: Date.now() + 60_000 };
+  return valor;
+}
+
 export type ResultadoSync = {
   resultado: "sin-cambios" | "actualizado" | "retenido" | "rechazado" | "sin-conexion";
   detalle?: string;
@@ -305,7 +363,7 @@ export async function sincronizarConErp(): Promise<ResultadoSync> {
   }
   if (!r && kv) await registrarEstado(kv, false, causa || "sin respuesta");
   if (r?.status === 304 && datosPrevios && huellaPrevia) {
-    if (kv) await registrarEstado(kv, true);
+    if (kv) await Promise.all([registrarEstado(kv, true), latido(kv)]);
     if (actual.version !== huellaPrevia) aplicar(armar(datosPrevios, "erp", huellaPrevia));
     return { resultado: "sin-cambios", productos: datosPrevios.productos.length };
   }
@@ -330,7 +388,7 @@ export async function sincronizarConErp(): Promise<ResultadoSync> {
   const nuevo = datos as Datos;
   const etag = r.headers.get("ETag")?.replace(/^W\//, "").replace(/"/g, "");
   const h = etag || (await huella(JSON.stringify({ ...nuevo, generado: "" })));
-  if (kv) await registrarEstado(kv, true);
+  if (kv) await Promise.all([registrarEstado(kv, true), latido(kv)]);
   if (h === huellaPrevia && datosPrevios) {
     if (actual.version !== h) aplicar(armar(datosPrevios, "erp", h));
     return { resultado: "sin-cambios", productos: datosPrevios.productos.length };
@@ -371,6 +429,14 @@ async function desdeCopia(): Promise<Catalogo | null> {
   } catch {
     return null;
   }
+}
+
+/** Índice de fotos ya copiadas al KV de la web ({ "images/...": versión }):
+ * esas fotos se pueden servir aunque el ERP esté desconectado. */
+export async function fotosCopiadas(): Promise<Record<string, string>> {
+  const kv = entorno().ARCHIVOS;
+  if (!kv) return {};
+  return ((await kv.get<Record<string, string>>(CLAVE_FOTOS, "json").catch(() => null)) ?? {}) as Record<string, string>;
 }
 
 /** Estado de la última sincronización (diagnóstico). */

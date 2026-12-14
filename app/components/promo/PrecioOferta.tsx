@@ -31,7 +31,7 @@ export default function PrecioOferta({ producto, grande = false }: { producto: P
         </s>{" "}
         <b className={`whitespace-nowrap font-medium text-[var(--color-forest-dark)] ${grande ? "text-2xl" : ""}`}>{formatCLP(promo.precio)} c/u</b>{" "}
         <span className="ml-1 inline-flex items-center rounded-full border border-[var(--color-border)] px-2 py-0.5 align-middle text-[10px] font-medium uppercase tracking-wide text-[var(--color-earth)]">
-          Oferta navideña
+          {promo.titulo || promo.nombre}
         </span>
       </span>
       <span className="text-xs text-[var(--color-ink-soft)]">Desde {promo.cantidadMinima} rosales arbustivos bajos, combinando variedades.</span>

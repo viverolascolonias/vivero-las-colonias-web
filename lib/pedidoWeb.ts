@@ -81,7 +81,7 @@ function notaTramos(items: ItemCarrito[], arbustivas: number): string | null {
     const { precio, tramo } = resolverPrecioUnitario(i, i.cantidad, arbustivas);
     if (!tramo || precio == null) continue;
     if (promo && tramo === promo.nombre)
-      tramos.add(`Oferta navideña aplicada: rosales arbustivos bajos a ${formatCLP(precio)} c/u desde ${promo.cantidadMinima} unidades combinando variedades (hasta el ${promo.hasta.split("-").reverse().join("-")})`);
+      tramos.add(`${promo.nombre} aplicada: rosales arbustivos bajos a ${formatCLP(precio)} c/u desde ${promo.cantidadMinima} unidades combinando variedades (hasta el ${promo.hasta.split("-").reverse().join("-")})`);
     else tramos.add(`Precio por mayor aplicado en rosales arbustivos bajos: ${tramo} ${formatCLP(precio)} c/u`);
   }
   return tramos.size ? `Observaciones: ${[...tramos].join(". ")}.` : null;
@@ -104,7 +104,8 @@ export function resumenPedido(items: ItemCarrito[], tipo: TipoEntregaWeb) {
 export function construirMensajeWhatsApp(
   items: ItemCarrito[],
   datos: DatosClienteWeb,
-  referencia: string
+  referencia: string,
+  catalogoDesactualizado = false
 ): string {
   const r = resumenPedido(items, datos.tipoEntrega);
   const lineasProductos = items
@@ -150,6 +151,7 @@ export function construirMensajeWhatsApp(
     notaTramos(items, r.arbustivas),
     ``,
     `ℹ️ ${NOTA_TIPO_ENTREGA[datos.tipoEntrega]}${datos.tipoEntrega === "transporte" ? ` Este pedido: ${r.grupos} grupo${r.grupos === 1 ? "" : "s"} de embalaje.` : ""}`,
+    catalogoDesactualizado ? `⚠️ Precios y disponibilidad en actualización: el vivero los confirmará antes de cualquier pago.` : null,
     `⚠️ Pedido preliminar${r.preciosPorConfirmar ? ", con precios por confirmar" : ""}: el vivero confirmará la disponibilidad y coordinará la entrega por WhatsApp. Este mensaje no constituye una compra confirmada.`,
   ]
     .filter((linea) => linea !== null)

@@ -11,7 +11,7 @@ export default function Footer() {
           <Link href="/" className="flex items-center gap-3">
             <Image
               src="/logo-vivero-las-colonias-verde.png"
-              alt="Vivero Las Colonias"
+              alt=""
               width={1024}
               height={1024}
               className="h-10 w-10 shrink-0"

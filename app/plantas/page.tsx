@@ -171,7 +171,7 @@ export default async function PlantasPage({
                 <Link
                   key={c.slug}
                   href={urlPlantas({ categoria: categoriaActiva, caracteristica: activa ? undefined : c.slug })}
-                  aria-pressed={activa}
+                  aria-current={activa ? "true" : undefined}
                   className={`rounded-full px-3.5 py-1.5 text-xs transition-colors ${
                     activa
                       ? "bg-[var(--color-sage-light)] text-[var(--color-forest-dark)]"

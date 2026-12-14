@@ -4,7 +4,9 @@
 // Sale con código 1 si hay errores. No escribe nada.
 import { readFileSync } from "node:fs";
 
-const [origen, catalogoUrl] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const conFotos = args.includes("--fotos");
+const [origen, catalogoUrl] = args.filter((a) => a !== "--fotos");
 if (!origen) {
   console.error("Uso: node scripts/nube/validar-feed-google.mjs <feed> [catalogo-erp]");
   process.exit(2);
@@ -68,6 +70,22 @@ if (catalogoUrl) {
   }
   const faltan = cat.productos.filter((p) => !ids.has(p.id)).map((p) => p.slug);
   if (faltan.length) avisos.push(`productos del ERP fuera del feed (ver ?diagnostico=1): ${faltan.join(", ")}`);
+}
+
+// --fotos: descarga la cabecera de cada foto (200 + image/*). Usar contra el
+// sitio publicado; desde las sesiones de Claude *.workers.dev está bloqueado
+// (usar entonces /feed/google.xml?diagnostico=fotos).
+if (conFotos) {
+  const urls = [...new Set(items.flatMap((i) => [...(i["g:image_link"] ?? []), ...(i["g:additional_image_link"] ?? [])]))];
+  let malas = 0;
+  for (const u of urls) {
+    const r = await fetch(u, { method: "HEAD" }).catch(() => null);
+    if (!r || r.status !== 200 || !/^image\//.test(r.headers.get("content-type") ?? "")) {
+      malas++;
+      errores.push(`foto no accesible (${r ? r.status : "sin respuesta"}): ${u}`);
+    }
+  }
+  console.log(`Fotos revisadas: ${urls.length}, accesibles: ${urls.length - malas}`);
 }
 
 const disp = items.filter((i) => i["g:availability"]?.[0] === "in_stock").length;

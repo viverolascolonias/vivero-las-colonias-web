@@ -26,6 +26,8 @@ export type PromocionArbustivas = {
   nombre: string;
   precio: number;
   cantidadMinima: number;
+  /** Primer día de vigencia, AAAA-MM-DD (opcional; sin él rige desde que se activa). */
+  desde?: string;
   /** Último día de vigencia, AAAA-MM-DD (incluido, hora de Chile). */
   hasta: string;
   titulo: string;
@@ -48,13 +50,46 @@ export const PROMOCION_POR_DEFECTO: PromocionArbustivas = {
   textoPie: "Somos productores · Envíos a todo Chile",
 };
 
+/** 00:00 hora de Chile continental (America/Santiago, con horario de verano)
+ * del día AAAA-MM-DD, en ms. Si ese día la hora salta de 00:00 a 01:00, se
+ * usa el primer instante del día. NaN si la fecha es inválida. */
+export function inicioDiaChile(fecha: string): number {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return NaN;
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
+  for (const off of ["-03:00", "-04:00"]) {
+    const t = Date.parse(`${fecha}T00:00:00${off}`);
+    if (!Number.isFinite(t)) return NaN;
+    try {
+      if (fmt.format(t).replace(/\D/g, "") === `${fecha.replace(/-/g, "")}00`) return t;
+    } catch {
+      return Date.parse(`${fecha}T00:00:00-03:00`);
+    }
+  }
+  return Date.parse(`${fecha}T00:00:00-04:00`);
+}
+
+function diaSiguiente(fecha: string): string {
+  const d = new Date(`${fecha}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Inicio de la vigencia (ms): 00:00 de `desde`, hora de Chile. Sin `desde` = ya comenzó. */
+export function inicioPromocion(p: Pick<PromocionArbustivas, "desde">): number {
+  if (!p.desde) return -Infinity;
+  const t = inicioDiaChile(p.desde);
+  return Number.isFinite(t) ? t : Infinity;
+}
+
+/** Fin de la vigencia (ms): 00:00 del día siguiente a `hasta`, hora de Chile (con horario de verano). */
 export function finPromocion(p: Pick<PromocionArbustivas, "hasta">): number {
-  const t = Date.parse(`${p.hasta}T00:00:00-03:00`);
-  return Number.isFinite(t) ? t + 24 * 3600_000 : 0;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.hasta)) return 0;
+  const t = inicioDiaChile(diaSiguiente(p.hasta));
+  return Number.isFinite(t) ? t : 0;
 }
 
 export function promocionVigente(p: PromocionArbustivas | null | undefined, ahora: number = Date.now()): p is PromocionArbustivas {
-  return !!p && p.activa && p.precio > 0 && p.cantidadMinima > 0 && ahora < finPromocion(p);
+  return !!p && p.activa && p.precio > 0 && p.cantidadMinima > 0 && ahora >= inicioPromocion(p) && ahora < finPromocion(p);
 }
 
 /** Total de rosales Arbustiva baja del pedido (todas las variedades). */
