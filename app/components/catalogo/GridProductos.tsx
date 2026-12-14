@@ -1,8 +1,14 @@
 import type { Producto } from "@/lib/types";
 import { resolverImagenPublica } from "@/lib/images";
 import ProductoCard from "./ProductoCard";
+import CatalogoBuscable from "./CatalogoBuscable";
 
-export default function GridProductos({ productos }: { productos: Producto[] }) {
+export function itemsCatalogo(productos: Producto[]) {
+  return productos.map((p) => ({ producto: p, imagen: resolverImagenPublica(`images/${p.categoria === "Rosal" ? "rosales" : "plantas"}/${p.slug}`) }));
+}
+
+/** `buscable`: agrega buscador y filtros (color, precio, disponibilidad) en el navegador. */
+export default function GridProductos({ productos, buscable = false }: { productos: Producto[]; buscable?: boolean }) {
   if (productos.length === 0) {
     return (
       <p className="py-16 text-center text-sm text-[var(--color-ink-soft)]">
@@ -10,14 +16,19 @@ export default function GridProductos({ productos }: { productos: Producto[] }) 
       </p>
     );
   }
+  if (buscable) return <CatalogoBuscable items={itemsCatalogo(productos)} />;
 
   return (
-    <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4 md:gap-6">
-      {productos.map((p) => {
+    <ul className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4 md:gap-6" aria-label="Productos">
+      {productos.map((p, i) => {
         const carpeta = p.categoria === "Rosal" ? "rosales" : "plantas";
         const imagen = resolverImagenPublica(`images/${carpeta}/${p.slug}`);
-        return <ProductoCard key={p.id} producto={p} imagen={imagen} />;
+        return (
+          <li key={p.id}>
+            <ProductoCard producto={p} imagen={imagen} prioridad={i < 2} />
+          </li>
+        );
       })}
-    </div>
+    </ul>
   );
 }

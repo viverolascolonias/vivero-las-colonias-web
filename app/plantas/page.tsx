@@ -124,7 +124,7 @@ export default async function PlantasPage({
       <Container>
         <Breadcrumbs items={migas} />
         <div className="mb-10 text-center">
-          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
             Nuestro catálogo
           </p>
           <h1 className="text-4xl md:text-5xl font-medium text-[var(--color-forest-dark)]">Plantas</h1>
@@ -137,7 +137,7 @@ export default async function PlantasPage({
         <div className="mb-12 flex flex-wrap items-center justify-center gap-3">
           <Link
             href={urlPlantas({ caracteristica: caracteristicaInfo?.slug })}
-            className={`rounded-full border px-5 py-2 text-sm transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-full border px-5 py-2 text-sm transition-colors ${
               !categoriaActiva
                 ? "border-[var(--color-forest)] bg-[var(--color-forest)] text-[var(--color-cream-50)]"
                 : "border-[var(--color-border)] text-[var(--color-ink-soft)] hover:border-[var(--color-forest)] hover:text-[var(--color-forest)]"
@@ -149,7 +149,7 @@ export default async function PlantasPage({
             <Link
               key={c.valor}
               href={urlPlantas({ categoria: c.valor, caracteristica: caracteristicaInfo?.slug })}
-              className={`rounded-full border px-5 py-2 text-sm transition-colors ${
+              className={`inline-flex min-h-11 items-center rounded-full border px-5 py-2 text-sm transition-colors ${
                 categoriaActiva === c.valor
                   ? "border-[var(--color-forest)] bg-[var(--color-forest)] text-[var(--color-cream-50)]"
                   : "border-[var(--color-border)] text-[var(--color-ink-soft)] hover:border-[var(--color-forest)] hover:text-[var(--color-forest)]"
@@ -162,7 +162,7 @@ export default async function PlantasPage({
 
         {(caracteristicasDisponibles.length > 0 || caracteristicaInfo) && (
           <div className="-mt-6 mb-12 flex flex-wrap items-center justify-center gap-x-2 gap-y-2">
-            <span className="mr-1 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+            <span className="mr-1 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
               Características
             </span>
             {caracteristicasDisponibles.map((c) => {
@@ -172,7 +172,7 @@ export default async function PlantasPage({
                   key={c.slug}
                   href={urlPlantas({ categoria: categoriaActiva, caracteristica: activa ? undefined : c.slug })}
                   aria-current={activa ? "true" : undefined}
-                  className={`rounded-full px-3.5 py-1.5 text-xs transition-colors ${
+                  className={`inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs transition-colors ${
                     activa
                       ? "bg-[var(--color-sage-light)] text-[var(--color-forest-dark)]"
                       : "text-[var(--color-ink-soft)] hover:text-[var(--color-forest)]"
@@ -200,7 +200,7 @@ export default async function PlantasPage({
           // productos (misma que Rosales); si no, una tarjeta de esa
           // categoría puntual en vez de un mensaje genérico.
           productos.length > 0 ? (
-            <GridProductos productos={productos} />
+            <GridProductos productos={productos} buscable />
           ) : (
             <div className="mx-auto max-w-sm">
               {categoriaInfo && (
@@ -239,7 +239,7 @@ export default async function PlantasPage({
                 <h2 className="mb-6 text-xl font-medium text-[var(--color-forest-dark)]">
                   Todas las plantas
                 </h2>
-                <GridProductos productos={productos} />
+                <GridProductos productos={productos} buscable />
               </div>
             )}
           </>

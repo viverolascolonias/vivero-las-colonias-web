@@ -406,3 +406,22 @@ export function regionPorComuna(comuna: string): string | null {
   if (!comuna || !comuna.trim()) return null;
   return MAPA_COMUNA_A_REGION.get(normalizar(comuna)) ?? null;
 }
+
+/** Las 16 regiones de Chile, de norte a sur (346 comunas en total,
+ * división político-administrativa vigente; verificado 14-12-2026). */
+export const REGIONES: string[] = Object.keys(COMUNAS_POR_REGION);
+
+/** Comunas de una región, en orden alfabético (vacío si la región no existe). */
+export function comunasDeRegion(region: string): string[] {
+  return [...(COMUNAS_POR_REGION[region] ?? [])].sort((a, b) => a.localeCompare(b, "es"));
+}
+
+/** Nombre exacto de la comuna según la tabla (tolera mayúsculas/tildes), o null. */
+export function comunaOficial(comuna: string): string | null {
+  const n = normalizar(comuna ?? "");
+  for (const lista of Object.values(COMUNAS_POR_REGION)) {
+    const c = lista.find((x) => normalizar(x) === n);
+    if (c) return c;
+  }
+  return null;
+}

@@ -67,13 +67,13 @@ export default function TiposDeRosalesPage() {
             según la variedad, sin necesidad de guía ni soporte. Es la opción más versátil para macizos,
             bordes de camino o jardines donde se busca color a baja altura. La mayoría de nuestras
             variedades —como{" "}
-            <Link href="/rosales/black-magic-arbustiva-baja" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/black-magic-arbustiva-baja" className="text-[var(--color-forest-dark)] underline">
               Black Magic
             </Link>{" "}
             — están disponibles en esta forma.
           </p>
           <p>
-            <Link href="/rosales/arbustivos" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/arbustivos" className="text-[var(--color-forest-dark)] underline">
               Ver todos los rosales arbustivos →
             </Link>
           </p>
@@ -85,13 +85,13 @@ export default function TiposDeRosalesPage() {
             Desarrollan tallos largos y flexibles que no se sostienen solos: hay que guiarlos y atarlos sobre
             un muro, pérgola, enrejado o cerco. Son la opción indicada cuando se quiere cubrir una estructura
             vertical con floración, no solo decorar un macizo. Variedades como{" "}
-            <Link href="/rosales/texas-trepadora" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/texas-trepadora" className="text-[var(--color-forest-dark)] underline">
               Texas
             </Link>{" "}
             están disponibles en esta forma.
           </p>
           <p>
-            <Link href="/rosales/trepadores" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/trepadores" className="text-[var(--color-forest-dark)] underline">
               Ver todos los rosales trepadores →
             </Link>
           </p>
@@ -106,22 +106,22 @@ export default function TiposDeRosalesPage() {
             llegar a la altura de un rosal de pie alto tradicional.
           </p>
           <p>
-            <Link href="/rosales/medio-pie" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/medio-pie" className="text-[var(--color-forest-dark)] underline">
               Ver todos los rosales medio pie →
             </Link>
           </p>
 
           <p>
             Si todavía no sabes cuál te conviene, revisa nuestra guía para{" "}
-            <Link href="/guias/como-elegir-un-rosal" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/como-elegir-un-rosal" className="text-[var(--color-forest-dark)] underline">
               elegir el rosal ideal para tu jardín
             </Link>
             . Una vez que elijas el tipo, revisa cómo{" "}
-            <Link href="/guias/como-plantar-un-rosal" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/como-plantar-un-rosal" className="text-[var(--color-forest-dark)] underline">
               plantarlo
             </Link>{" "}
             y{" "}
-            <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest-dark)] underline">
               cuidarlo
             </Link>
             .
@@ -131,7 +131,7 @@ export default function TiposDeRosalesPage() {
             Y si prefieres que te ayudemos a integrar estos tres tipos en el diseño completo del jardín
             —qué combinación de arbustivos, trepadores y medio pie conviene según el espacio—, revisa
             nuestro servicio de{" "}
-            <Link href="/paisajismo" className="text-[var(--color-forest)] underline">
+            <Link href="/paisajismo" className="text-[var(--color-forest-dark)] underline">
               paisajismo
             </Link>
             .

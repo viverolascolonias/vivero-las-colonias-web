@@ -58,7 +58,7 @@ export default function NosotrosPage() {
           />
 
           <div className="order-2 md:order-1">
-            <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+            <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
               Quiénes somos
             </p>
             <h1 className="text-4xl md:text-5xl font-medium text-[var(--color-forest-dark)]">

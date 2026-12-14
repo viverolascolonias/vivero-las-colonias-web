@@ -31,6 +31,7 @@ export default function GaleriaProducto({ producto }: { producto: Producto }) {
           imagen={imagen}
           sizes="(min-width: 768px) 50vw, 100vw"
           placeholderVariant="sage"
+          prioridad
         />
       </div>
       {!imagen && (

@@ -104,11 +104,11 @@ export default function ComoPlantarUnRosalPage() {
           <p>
             Una vez que elegiste dónde y cuándo plantar, el siguiente paso es elegir la forma de cultivo que
             mejor se adapta al espacio:{" "}
-            <Link href="/guias/tipos-de-rosales" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/tipos-de-rosales" className="text-[var(--color-forest-dark)] underline">
               arbustivo, trepador o medio pie
             </Link>
             , y revisar{" "}
-            <Link href="/rosales" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales" className="text-[var(--color-forest-dark)] underline">
               nuestro catálogo de variedades disponibles
             </Link>
             .

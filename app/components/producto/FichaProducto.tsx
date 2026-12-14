@@ -8,7 +8,10 @@ import Disponibilidad from "./Disponibilidad";
 import BotonComprar from "./BotonComprar";
 import WhatsAppButton from "@/app/components/ui/WhatsAppButton";
 import FichaBotanicaSeccion from "./FichaBotanicaSeccion";
-import { getCategoriasBotanicas } from "@/lib/productos";
+import { getCategoriasBotanicas, getProductos } from "@/lib/productos";
+import { alternativasDisponibles, motivoAlternativa } from "@/lib/busqueda";
+import { itemsCatalogo } from "@/app/components/catalogo/GridProductos";
+import ProductoCard from "@/app/components/catalogo/ProductoCard";
 import { formatCLP } from "@/lib/format";
 import PrecioOferta from "@/app/components/promo/PrecioOferta";
 import { resolverImagenPublica } from "@/lib/images";
@@ -65,7 +68,7 @@ function CategoriasBotanicas({ producto }: { producto: Producto }) {
   if (categorias.length === 0) return null;
   return (
     <div className="mt-8 border-t border-[var(--color-border)] pt-6">
-      <h2 className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">Ideal para</h2>
+      <h2 className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">Ideal para</h2>
       <ul className="flex flex-wrap gap-2">
         {categorias.map((c) => (
           <li key={c.slug}>
@@ -110,6 +113,7 @@ export default function FichaProducto({
     aromatica: producto.aromatica,
   });
   const rutaSubcategoria = producto.subcategoria ? RUTA_POR_SUBCATEGORIA[producto.subcategoria] : undefined;
+  const alternativas = producto.disponible ? [] : alternativasDisponibles(producto, getProductos());
 
   return (
     <div className="py-12 md:py-16">
@@ -140,6 +144,13 @@ export default function FichaProducto({
 
           <h1 className="font-[var(--font-heading)] text-3xl md:text-4xl text-[var(--color-forest-dark)]">
             {producto.nombre}
+            {producto.subcategoria && (
+              // Forma de cultivo o presentación dentro del título (SEO y claridad):
+              // «Freedom — Rosal medio pie», «Aeonium rojo — Bolsa diámetro 26 cm».
+              <span className="mt-1 block font-[var(--font-body)] text-base md:text-lg text-[var(--color-ink-soft)]">
+                {producto.categoria === "Rosal" ? `Rosal ${producto.subcategoria.toLowerCase()}` : producto.subcategoria}
+              </span>
+            )}
           </h1>
           {producto.ficha?.nombreCientifico && (
             // Información complementaria, discreta: no es el protagonista de la ficha.
@@ -161,6 +172,11 @@ export default function FichaProducto({
 
           <div className="mt-8">
             <BotonComprar producto={producto} />
+            {alternativas.length > 0 && (
+              <a href="#alternativas" className="mt-3 flex min-h-11 items-center justify-center text-sm text-[var(--color-forest-dark)] underline underline-offset-2">
+                Ver {alternativas.length === 1 ? "1 alternativa disponible" : `${alternativas.length} alternativas disponibles`}
+              </a>
+            )}
             <WhatsAppButton
               mensaje={`Hola, me interesa ${producto.nombre}. ¿Me pueden dar más información?`}
               className="mt-3 w-full"
@@ -173,7 +189,7 @@ export default function FichaProducto({
 
           {producto.caracteristicas && producto.caracteristicas.length > 0 && (
             <div className="mt-10 border-t border-[var(--color-border)] pt-6">
-              <h2 className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+              <h2 className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
                 Características
               </h2>
               <ul className="space-y-1.5 text-sm text-[var(--color-ink)]">
@@ -189,7 +205,7 @@ export default function FichaProducto({
 
           {producto.cuidados && producto.cuidados.length > 0 && (
             <div className="mt-8 border-t border-[var(--color-border)] pt-6">
-              <h2 className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+              <h2 className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
                 Cuidados
               </h2>
               <ul className="space-y-1.5 text-sm text-[var(--color-ink)]">
@@ -205,20 +221,20 @@ export default function FichaProducto({
 
           {producto.categoria === "Rosal" && (
             <div className="mt-8 border-t border-[var(--color-border)] pt-6">
-              <h2 className="mb-2 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+              <h2 className="mb-2 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
                 Cuidados
               </h2>
               <p className="text-sm leading-relaxed text-[var(--color-ink-soft)]">
                 Revisa nuestras guías para{" "}
-                <Link href="/guias/como-plantar-un-rosal" className="text-[var(--color-forest)] underline">
+                <Link href="/guias/como-plantar-un-rosal" className="text-[var(--color-forest-dark)] underline">
                   plantarlo
                 </Link>
                 ,{" "}
-                <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest)] underline">
+                <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest-dark)] underline">
                   cuidarlo
                 </Link>{" "}
                 y{" "}
-                <Link href="/guias/cuando-podar-rosales" className="text-[var(--color-forest)] underline">
+                <Link href="/guias/cuando-podar-rosales" className="text-[var(--color-forest-dark)] underline">
                   podarlo
                 </Link>
                 .
@@ -227,6 +243,26 @@ export default function FichaProducto({
           )}
         </div>
       </Container>
+
+      {alternativas.length > 0 && (
+        // Producto agotado: alternativas DISPONIBLES parecidas por atributos
+        // reales del catálogo (misma variedad en otra forma, color, forma,
+        // tipo de floración o condiciones de cultivo). Nunca se inventan.
+        <Container id="alternativas" className="mt-12 border-t border-[var(--color-border)] pt-10">
+          <h2 className="text-xl font-medium text-[var(--color-forest-dark)]">Disponibles y parecidas</h2>
+          <p className="mt-1 mb-6 text-sm text-[var(--color-ink-soft)]">
+            {producto.nombre} está agotada por ahora. Estas opciones sí puedes pedirlas hoy:
+          </p>
+          <ul className="grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-6">
+            {itemsCatalogo(alternativas).map(({ producto: p, imagen }) => (
+              <li key={p.id}>
+                <ProductoCard producto={p} imagen={imagen} />
+                <p className="mt-2 px-1 text-xs text-[var(--color-ink-soft)]">{motivoAlternativa(producto, p)}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      )}
 
       {producto.ficha && <FichaBotanicaSeccion ficha={producto.ficha} />}
 

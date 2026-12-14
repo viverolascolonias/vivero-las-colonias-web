@@ -8,7 +8,7 @@ import { collectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Guías de rosales",
-  description: "Guías prácticas de Vivero Las Colonias sobre cómo elegir, plantar y cuidar rosales.",
+  description: "Guías prácticas de Vivero Las Colonias: tipos de rosales, cómo elegir, plantar, cuidar y podar tu rosal, y qué hacer en el jardín en primavera.",
   alternates: { canonical: "/guias" },
 };
 
@@ -26,7 +26,7 @@ export default function GuiasPage() {
       <Container>
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Guías" }]} />
         <div className="mb-12 text-center">
-          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
             Aprende con nosotros
           </p>
           <h1 className="text-4xl md:text-5xl font-medium text-[var(--color-forest-dark)]">

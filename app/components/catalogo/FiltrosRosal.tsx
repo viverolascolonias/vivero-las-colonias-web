@@ -15,7 +15,7 @@ export default function FiltrosRosal({ activo }: { activo?: string }) {
   const opciones = [{ label: "Todas", valor: undefined }, ...SUBCATEGORIAS_ROSAL.map((s) => ({ label: s, valor: s }))];
 
   return (
-    <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
+    <nav aria-label="Formas de cultivo" className="mb-8 flex flex-wrap items-center justify-center gap-3">
       {opciones.map((op) => {
         const esActivo = activo === op.valor || (!activo && !op.valor);
         const href = op.valor ? RUTA_POR_SUBCATEGORIA[op.valor] : "/rosales";
@@ -23,7 +23,8 @@ export default function FiltrosRosal({ activo }: { activo?: string }) {
           <Link
             key={op.label}
             href={href}
-            className={`rounded-full border px-5 py-2 text-sm transition-colors ${
+            aria-current={esActivo ? "page" : undefined}
+            className={`inline-flex min-h-11 items-center rounded-full border px-5 py-2 text-sm transition-colors ${
               esActivo
                 ? "border-[var(--color-forest)] bg-[var(--color-forest)] text-[var(--color-cream-50)]"
                 : "border-[var(--color-border)] text-[var(--color-ink-soft)] hover:border-[var(--color-forest)] hover:text-[var(--color-forest)]"
@@ -33,6 +34,6 @@ export default function FiltrosRosal({ activo }: { activo?: string }) {
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

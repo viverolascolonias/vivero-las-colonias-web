@@ -29,6 +29,22 @@ function ahorroDeSolicitudes(): Plugin {
         );
         return { code: `${c}\n${rutaImagenEstatica.toString()}\n`, map: null };
       }
+      // ipaddr.js (~46 KB sin comprimir en TODAS las páginas) solo sirve en el
+      // navegador para rechazar fotos remotas con IP privada. La web solo usa
+      // fotos propias (rutas "/..."), así que en el NAVEGADOR se reemplaza por
+      // una regla más estricta: cualquier IP literal se rechaza. El servidor
+      // (Worker) conserva la verificación original de vinext.
+      if (id.includes("vinext/dist/shims/image-config.js") && this.environment?.name === "client") {
+        let c = reemplazar(codigo, 'import ipaddr from "ipaddr.js";', "", "image-config.js");
+        c = reemplazar(
+          c,
+          "function isPrivateIp(ip) {",
+          "function isPrivateIp(ip) {\n\treturn /^\\[?[0-9a-fA-F:.xX]+\\]?$/.test(ip) && (ip.includes(\":\") || /^[0-9.xXa-fA-F]+$/.test(ip) && /\\d/.test(ip));\n}\nfunction __isPrivateIpOriginal(ip) {",
+          "image-config.js"
+        );
+        c = c.replace(/function __isPrivateIpOriginal\(ip\) \{[\s\S]*?\n\}\n/, "");
+        return { code: c, map: null };
+      }
       if (id.includes("vinext/dist/shims/link.js")) {
         return {
           // Sin `prefetch` explícito = prefetch={false} (ni al aparecer en pantalla ni al tocar).

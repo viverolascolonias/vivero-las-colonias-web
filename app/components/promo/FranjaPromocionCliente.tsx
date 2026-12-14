@@ -18,7 +18,7 @@ export default function FranjaPromocionCliente({ promo, enlace }: { promo: Promo
     >
       <div className="mx-auto w-full max-w-6xl px-6 py-3.5 text-center md:px-10 md:py-4">
         {promo.titulo && (
-          <p className="text-[0.68rem] font-medium tracking-[0.22em] uppercase text-[var(--color-earth)]">{promo.titulo}</p>
+          <p className="text-[0.68rem] font-medium tracking-[0.22em] uppercase text-[var(--color-earth-text)]">{promo.titulo}</p>
         )}
         <p className="mt-1 font-[var(--font-heading)] text-base leading-snug md:text-lg">{promo.textoPrincipal}</p>
         {promo.textoSecundario && (
@@ -30,7 +30,7 @@ export default function FranjaPromocionCliente({ promo, enlace }: { promo: Promo
             {enlace && (
               <>
                 {promo.textoPie && " · "}
-                <Link href="/rosales/arbustivos" className="text-[var(--color-forest)] underline underline-offset-2">
+                <Link href="/rosales/arbustivos" className="text-[var(--color-forest-dark)] underline underline-offset-2">
                   Ver rosales arbustivos
                 </Link>
               </>

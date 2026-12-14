@@ -17,7 +17,7 @@ export default function FichaBotanicaSeccion({ ficha }: { ficha: FichaBotanica }
   return (
     <section className="mt-14 border-y border-[var(--color-border)] bg-[var(--color-cream-100)] py-12 md:py-16">
       <Container className="max-w-3xl">
-        <p className="mb-2 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+        <p className="mb-2 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
           Ficha de cuidados
         </p>
         <h2 className="text-2xl md:text-3xl font-medium text-[var(--color-forest-dark)]">Cómo cuidarla</h2>
@@ -29,7 +29,7 @@ export default function FichaBotanicaSeccion({ ficha }: { ficha: FichaBotanica }
                 key={dato.label}
                 className="bg-[var(--color-cream-50)] px-4 py-3.5 [&:last-child:nth-child(odd)]:col-span-2"
               >
-                <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[var(--color-earth)]">
+                <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[var(--color-earth-text)]">
                   {dato.label}
                 </dt>
                 <dd className="mt-1 text-[15px] leading-snug text-[var(--color-ink)]">{dato.valor}</dd>

@@ -86,16 +86,16 @@ export default function CuandoPodarRosalesPage() {
           </h2>
           <p>
             En los{" "}
-            <Link href="/rosales/arbustivos" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/arbustivos" className="text-[var(--color-forest-dark)] underline">
               rosales arbustivos
             </Link>{" "}
             la poda es más drástica: se busca renovar toda la estructura de la planta cada año. En los{" "}
-            <Link href="/rosales/trepadores" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/trepadores" className="text-[var(--color-forest-dark)] underline">
               rosales trepadores
             </Link>{" "}
             se conserva la estructura principal ya guiada sobre el soporte, y se podan sobre todo los
             brotes laterales. Los{" "}
-            <Link href="/rosales/medio-pie" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/medio-pie" className="text-[var(--color-forest-dark)] underline">
               rosales medio pie
             </Link>{" "}
             siguen el mismo criterio que los arbustivos, pero sobre la copa injertada en altura.
@@ -103,7 +103,7 @@ export default function CuandoPodarRosalesPage() {
 
           <p>
             Para el resto del año, revisa nuestra guía de{" "}
-            <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest-dark)] underline">
               cuidados generales
             </Link>
             .

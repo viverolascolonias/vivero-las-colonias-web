@@ -8,7 +8,7 @@ export default function InstagramFeed() {
     <section className="py-20 md:py-28">
       <Container>
         <div className="mb-10 text-center">
-          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
             Síguenos
           </p>
           <h2 className="text-3xl md:text-4xl font-medium text-[var(--color-forest-dark)]">

@@ -12,7 +12,7 @@ import { serviceJsonLd, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Paisajismo y diseño de jardines",
-  description: "Diseño, instalación, mantención y asesoría de jardines en Chile por Vivero Las Colonias.",
+  description: "Paisajismo con Vivero Las Colonias: diseño, instalación, mantención y asesoría de jardines en estilo naturalista, mediterráneo, tropical o minimalista.",
   alternates: { canonical: "/paisajismo" },
 };
 
@@ -196,11 +196,11 @@ export default function PaisajismoPage() {
         </div>
         <p className="mt-6 text-center text-sm text-[var(--color-ink-soft)]">
           Cada proyecto se arma con variedades de nuestro propio catálogo de{" "}
-          <Link href="/rosales" className="text-[var(--color-forest)] underline">
+          <Link href="/rosales" className="text-[var(--color-forest-dark)] underline">
             rosales
           </Link>{" "}
           y{" "}
-          <Link href="/plantas" className="text-[var(--color-forest)] underline">
+          <Link href="/plantas" className="text-[var(--color-forest-dark)] underline">
             plantas
           </Link>
           .

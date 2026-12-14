@@ -7,7 +7,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
     "bg-[var(--color-forest)] text-[var(--color-cream-50)] hover:bg-[var(--color-forest-dark)]",
   secondary:
-    "border border-[var(--color-forest)] text-[var(--color-forest)] hover:bg-[var(--color-forest)] hover:text-[var(--color-cream-50)]",
+    "border border-[var(--color-forest)] text-[var(--color-forest-dark)] hover:bg-[var(--color-forest)] hover:text-[var(--color-cream-50)]",
   ghost: "text-[var(--color-forest)] hover:bg-[var(--color-cream-200)]",
   // Para usar sobre fotos o fondos oscuros: fondo claro sólido, no un
   // override de color por className (con Tailwind eso no garantiza qué

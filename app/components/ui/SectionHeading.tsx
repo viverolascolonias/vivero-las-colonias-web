@@ -13,7 +13,7 @@ export default function SectionHeading({
   return (
     <div className={`max-w-2xl ${alignClass} mb-10 md:mb-14`}>
       {eyebrow && (
-        <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+        <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
           {eyebrow}
         </p>
       )}

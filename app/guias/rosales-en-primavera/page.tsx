@@ -62,15 +62,15 @@ export default function RosalesEnPrimaveraPage() {
             temporada de reposo invernal, la mejor ventana para plantar. Una vez que la planta retoma su
             crecimiento activo, trasplantar se vuelve más delicado. Si estás por decidir qué variedad
             agregar, revisa{" "}
-            <Link href="/guias/como-elegir-un-rosal" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/como-elegir-un-rosal" className="text-[var(--color-forest-dark)] underline">
               cómo elegir el rosal ideal para tu espacio
             </Link>{" "}
             y{" "}
-            <Link href="/rosales" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales" className="text-[var(--color-forest-dark)] underline">
               nuestro catálogo disponible
             </Link>
             , o el detalle completo en{" "}
-            <Link href="/guias/como-plantar-un-rosal" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/como-plantar-un-rosal" className="text-[var(--color-forest-dark)] underline">
               cómo plantar un rosal
             </Link>
             .
@@ -82,7 +82,7 @@ export default function RosalesEnPrimaveraPage() {
           <p>
             Si todavía no le hiciste la poda de invierno a tus rosales existentes, es el último momento para
             hacerla antes de que la planta invierta toda su energía en los brotes nuevos. Repasa{" "}
-            <Link href="/guias/cuando-podar-rosales" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/cuando-podar-rosales" className="text-[var(--color-forest-dark)] underline">
               cuándo y cómo podar
             </Link>{" "}
             si no alcanzaste a hacerlo todavía.
@@ -94,7 +94,7 @@ export default function RosalesEnPrimaveraPage() {
           <p>
             Cuando empiecen a verse los primeros brotes nuevos es el momento de la primera fertilización del
             año —antes, la planta todavía no tiene raíz activa para aprovecharla. Más detalle en{" "}
-            <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest-dark)] underline">
               cómo cuidar un rosal
             </Link>
             .

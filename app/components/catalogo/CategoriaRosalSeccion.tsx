@@ -60,7 +60,7 @@ export default function CategoriaRosalSeccion({
       </Container>
       <Container>
         <div className="mb-10 text-center">
-          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
             {eyebrow}
           </p>
           <h1 className="text-4xl md:text-5xl font-medium text-[var(--color-forest-dark)]">{titulo}</h1>
@@ -75,11 +75,11 @@ export default function CategoriaRosalSeccion({
         </div>
 
         <FiltrosRosal activo={subcategoria} />
-        <GridProductos productos={productos} />
+        <GridProductos productos={productos} buscable />
 
         {guiaRelacionada && (
           <p className="mt-14 text-center text-sm text-[var(--color-ink-soft)]">
-            <Link href={guiaRelacionada.href} className="text-[var(--color-forest)] underline">
+            <Link href={guiaRelacionada.href} className="text-[var(--color-forest-dark)] underline">
               {guiaRelacionada.texto}
             </Link>
           </p>

@@ -75,20 +75,20 @@ export default function ComoElegirUnRosalPage() {
           <p>
             Es la pregunta que más determina la elección. Si buscas cubrir bordes, macizos o cualquier
             jardín sin estructura vertical, un{" "}
-            <Link href="/rosales/arbustivos" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/arbustivos" className="text-[var(--color-forest-dark)] underline">
               rosal arbustivo
             </Link>{" "}
             es la opción más versátil. Si tienes un muro, pérgola o cerco que quieres cubrir con floración,
             necesitas un{" "}
-            <Link href="/rosales/trepadores" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/trepadores" className="text-[var(--color-forest-dark)] underline">
               rosal trepador
             </Link>
             . Si quieres un punto focal con altura sin llegar a un árbol, un{" "}
-            <Link href="/rosales/medio-pie" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/medio-pie" className="text-[var(--color-forest-dark)] underline">
               rosal medio pie
             </Link>{" "}
             aporta esa estructura vertical sin ocupar tanto espacio en el suelo. Puedes revisar la{" "}
-            <Link href="/guias/tipos-de-rosales" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/tipos-de-rosales" className="text-[var(--color-forest-dark)] underline">
               comparación completa entre los tres tipos
             </Link>
             .
@@ -99,24 +99,24 @@ export default function ComoElegirUnRosalPage() {
           </h2>
           <p>
             Nuestro catálogo cubre prácticamente toda la paleta: desde tonos clásicos como el blanco de{" "}
-            <Link href="/rosales/copito-de-nieve-arbustiva-baja" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/copito-de-nieve-arbustiva-baja" className="text-[var(--color-forest-dark)] underline">
               Copito de Nieve
             </Link>{" "}
             o el amarillo de{" "}
-            <Link href="/rosales/amarilla-boton-arbustiva-baja" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/amarilla-boton-arbustiva-baja" className="text-[var(--color-forest-dark)] underline">
               Amarilla Botón
             </Link>
             , hasta tonos más intensos como el púrpura de{" "}
-            <Link href="/rosales/big-purple-arbustiva-baja" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/big-purple-arbustiva-baja" className="text-[var(--color-forest-dark)] underline">
               Big Purple
             </Link>{" "}
             o el naranja albaricoque de{" "}
-            <Link href="/rosales/angelica-arbustiva-baja" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/angelica-arbustiva-baja" className="text-[var(--color-forest-dark)] underline">
               Angélica
             </Link>
             . Cada ficha de variedad indica su color confirmado, así que puedes filtrar visualmente
             recorriendo{" "}
-            <Link href="/rosales" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales" className="text-[var(--color-forest-dark)] underline">
               el catálogo completo
             </Link>
             .
@@ -129,11 +129,11 @@ export default function ComoElegirUnRosalPage() {
             No todas las variedades de rosal son igual de aromáticas —algunas priorizan tamaño y color de
             flor por sobre el perfume. Si el aroma es importante para ti, revisa el dato de "aromática /
             no aromática" en cada ficha antes de comprar: variedades como{" "}
-            <Link href="/rosales/oklahoma-arbustiva-baja" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/oklahoma-arbustiva-baja" className="text-[var(--color-forest-dark)] underline">
               Oklahoma
             </Link>{" "}
             o{" "}
-            <Link href="/rosales/big-purple-arbustiva-baja" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales/big-purple-arbustiva-baja" className="text-[var(--color-forest-dark)] underline">
               Big Purple
             </Link>{" "}
             están confirmadas como aromáticas.
@@ -147,7 +147,7 @@ export default function ComoElegirUnRosalPage() {
             más de la forma de cultivo que de la variedad: un arbustivo es la opción más simple de mantener,
             un trepador exige guiarlo sobre su soporte a medida que crece, y un medio pie necesita revisar
             que el punto de injerto se mantenga sano con los años. Revisa nuestra guía de{" "}
-            <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/como-cuidar-un-rosal" className="text-[var(--color-forest-dark)] underline">
               cuidados generales
             </Link>{" "}
             para más detalle.
@@ -155,7 +155,7 @@ export default function ComoElegirUnRosalPage() {
 
           <p>
             Con estas cuatro respuestas ya puedes filtrar bastante el catálogo. Si igual tienes dudas,{" "}
-            <Link href="/contacto" className="text-[var(--color-forest)] underline">
+            <Link href="/contacto" className="text-[var(--color-forest-dark)] underline">
               escríbenos
             </Link>{" "}
             y te ayudamos a elegir.

@@ -223,3 +223,31 @@ export function collectionPageJsonLd({
     },
   };
 }
+
+/**
+ * Meta description de una ficha: primero los datos REALES del catálogo
+ * (forma o presentación, tipo de floración, color, aroma) y luego la
+ * descripción del ERP, recortada a ~155 caracteres. Nunca agrega datos.
+ */
+export function metaDescripcionProducto(p: {
+  nombre: string;
+  categoria: string;
+  subcategoria?: string | null;
+  tipoFloracion?: string | null;
+  color?: string | null;
+  aromatica?: boolean | null;
+  descripcion?: string;
+}): string | undefined {
+  const atributos =
+    p.categoria === "Rosal"
+      ? [
+          `Rosa ${p.nombre}${p.subcategoria ? `, rosal ${p.subcategoria.toLowerCase()}` : ""}`,
+          p.tipoFloracion?.toLowerCase(),
+          p.color ? `color ${p.color.toLowerCase()}` : undefined,
+          p.aromatica ? "aromática" : undefined,
+        ]
+      : [`${p.nombre}${p.subcategoria ? ` (${p.subcategoria.toLowerCase()})` : ""}`];
+  const inicio = `${atributos.filter(Boolean).join(", ")}.`;
+  if (!p.descripcion) return inicio;
+  return truncarMetaDescription(`${inicio} ${p.descripcion}`);
+}

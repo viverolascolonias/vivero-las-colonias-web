@@ -57,7 +57,7 @@ export default function ComoCuidarUnRosalPage() {
             Un rosal ya establecido no pide mucho: sol, riego regular y un par de intervenciones puntuales
             al año. Esta guía cubre lo esencial para mantenerlo sano una vez que ya está plantado y
             arraigado —si todavía no lo plantaste, revisa primero{" "}
-            <Link href="/guias/como-plantar-un-rosal" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/como-plantar-un-rosal" className="text-[var(--color-forest-dark)] underline">
               cómo plantar un rosal
             </Link>
             .
@@ -98,7 +98,7 @@ export default function ComoCuidarUnRosalPage() {
           <p>
             La poda es una intervención puntual, no algo que se hace en cada riego. Tiene su propia época y
             técnica —revisa{" "}
-            <Link href="/guias/cuando-podar-rosales" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/cuando-podar-rosales" className="text-[var(--color-forest-dark)] underline">
               cuándo podar rosales
             </Link>{" "}
             para hacerlo en el momento correcto.
@@ -106,11 +106,11 @@ export default function ComoCuidarUnRosalPage() {
 
           <p>
             Si estás eligiendo qué rosal plantar, revisa las diferencias entre{" "}
-            <Link href="/guias/tipos-de-rosales" className="text-[var(--color-forest)] underline">
+            <Link href="/guias/tipos-de-rosales" className="text-[var(--color-forest-dark)] underline">
               rosales arbustivos, trepadores y medio pie
             </Link>{" "}
             o directamente{" "}
-            <Link href="/rosales" className="text-[var(--color-forest)] underline">
+            <Link href="/rosales" className="text-[var(--color-forest-dark)] underline">
               nuestro catálogo de variedades
             </Link>
             .

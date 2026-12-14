@@ -2,8 +2,8 @@ type Tone = "sage" | "sand" | "earth" | "outline";
 
 const TONE_CLASSES: Record<Tone, string> = {
   sage: "bg-[var(--color-sage-light)] text-[var(--color-forest-dark)]",
-  sand: "bg-[var(--color-sand)]/25 text-[var(--color-earth)]",
-  earth: "bg-[var(--color-earth)] text-[var(--color-cream-50)]",
+  sand: "bg-[var(--color-sand)]/25 text-[var(--color-earth-text)]",
+  earth: "bg-[var(--color-earth-text)] text-[var(--color-cream-50)]",
   outline: "border border-[var(--color-border)] text-[var(--color-ink-soft)]",
 };
 

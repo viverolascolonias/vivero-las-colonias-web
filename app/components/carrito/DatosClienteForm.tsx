@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/app/components/ui/Button";
-import { regionPorComuna } from "@/lib/comunas";
+import { comunaOficial, comunasDeRegion, REGIONES, regionPorComuna } from "@/lib/comunas";
 import {
   guardarDatosCliente,
   LABEL_TIPO_ENTREGA,
@@ -44,15 +44,24 @@ export default function DatosClienteForm({
   /** Para mostrar embalaje y total según la modalidad elegida. */
   items: ItemCarrito[];
 }) {
-  const [datos, setDatos] = useState<DatosClienteWeb>(valorInicial ?? VACIO);
+  // Datos guardados de compras anteriores: se ajustan a la lista oficial de
+  // regiones y comunas (antes eran texto libre).
+  const [datos, setDatos] = useState<DatosClienteWeb>(() => {
+    const d = valorInicial ?? VACIO;
+    const comuna = comunaOficial(d.comuna) ?? "";
+    const region = REGIONES.includes(d.region) ? d.region : (regionPorComuna(comuna) ?? "");
+    return { ...d, region, comuna: comuna && regionPorComuna(comuna) === region ? comuna : "" };
+  });
+  const comunas = comunasDeRegion(datos.region);
 
-  function actualizarComuna(comuna: string) {
-    setDatos((prev) => ({ ...prev, comuna, region: regionPorComuna(comuna) ?? prev.region }));
+  function actualizarRegion(region: string) {
+    setDatos((prev) => ({ ...prev, region, comuna: regionPorComuna(prev.comuna) === region ? prev.comuna : "" }));
   }
 
   const puedeContinuar =
     datos.nombre.trim() !== "" &&
     datos.telefono.trim() !== "" &&
+    datos.region !== "" &&
     datos.comuna.trim() !== "" &&
     (datos.tipoEntrega !== "despacho" || datos.direccion?.trim()) &&
     (datos.tipoEntrega !== "transporte" || datos.sucursal?.trim());
@@ -66,7 +75,7 @@ export default function DatosClienteForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4" autoComplete="on">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={LABEL} htmlFor="nombre">
@@ -74,7 +83,11 @@ export default function DatosClienteForm({
           </label>
           <input
             id="nombre"
+            name="name"
             required
+            autoComplete="name"
+            autoCapitalize="words"
+            enterKeyHint="next"
             value={datos.nombre}
             onChange={(e) => setDatos({ ...datos, nombre: e.target.value })}
             className={CAMPO}
@@ -87,8 +100,12 @@ export default function DatosClienteForm({
           </label>
           <input
             id="telefono"
+            name="tel"
+            type="tel"
             required
             inputMode="tel"
+            autoComplete="tel"
+            enterKeyHint="next"
             value={datos.telefono}
             onChange={(e) => setDatos({ ...datos, telefono: e.target.value })}
             className={CAMPO}
@@ -101,36 +118,60 @@ export default function DatosClienteForm({
           </label>
           <input
             id="email"
+            name="email"
             type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="next"
             value={datos.email}
             onChange={(e) => setDatos({ ...datos, email: e.target.value })}
             className={CAMPO}
           />
         </div>
         <div>
-          <label className={LABEL} htmlFor="comuna">
-            Comuna
-          </label>
-          <input
-            id="comuna"
-            required
-            value={datos.comuna}
-            onChange={(e) => actualizarComuna(e.target.value)}
-            className={CAMPO}
-            placeholder="Ej: Providencia"
-          />
-        </div>
-        <div>
           <label className={LABEL} htmlFor="region">
             Región
           </label>
-          <input
+          <select
             id="region"
+            name="address-level1"
+            required
+            autoComplete="address-level1"
             value={datos.region}
-            onChange={(e) => setDatos({ ...datos, region: e.target.value })}
+            onChange={(e) => actualizarRegion(e.target.value)}
             className={CAMPO}
-            placeholder="Se completa según la comuna"
-          />
+          >
+            <option value="">Elige tu región</option>
+            {REGIONES.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={LABEL} htmlFor="comuna">
+            Comuna
+          </label>
+          <select
+            id="comuna"
+            name="address-level2"
+            required
+            autoComplete="address-level2"
+            disabled={!datos.region}
+            value={datos.comuna}
+            onChange={(e) => setDatos({ ...datos, comuna: e.target.value })}
+            className={`${CAMPO} disabled:opacity-60`}
+          >
+            <option value="">{datos.region ? "Elige tu comuna" : "Primero elige la región"}</option>
+            {comunas.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label className={LABEL} htmlFor="tipoEntrega">
@@ -158,7 +199,10 @@ export default function DatosClienteForm({
           </label>
           <input
             id="direccion"
+            name="street-address"
             required
+            autoComplete="street-address"
+            enterKeyHint="done"
             value={datos.direccion}
             onChange={(e) => setDatos({ ...datos, direccion: e.target.value })}
             className={CAMPO}
@@ -175,6 +219,8 @@ export default function DatosClienteForm({
           <input
             id="sucursalTransporte"
             required
+            autoComplete="off"
+            enterKeyHint="done"
             value={datos.sucursal}
             onChange={(e) => setDatos({ ...datos, sucursal: e.target.value })}
             className={CAMPO}

@@ -71,7 +71,7 @@ export default function CarruselFotos({ producto, imagenes }: { producto: Produc
               aria-label={`${i + 1} de ${total}`}
             >
               {i === 0 ? (
-                <FotoProducto producto={producto} imagen={src} sizes="(min-width: 768px) 50vw, 100vw" />
+                <FotoProducto producto={producto} imagen={src} sizes="(min-width: 768px) 50vw, 100vw" prioridad />
               ) : (
                 <Image
                   src={src}
@@ -89,7 +89,7 @@ export default function CarruselFotos({ producto, imagenes }: { producto: Produc
           type="button"
           onClick={() => ir(actual - 1)}
           aria-label="Foto anterior"
-          className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--color-cream-50)]/85 text-[var(--color-forest-dark)] shadow-sm backdrop-blur transition-opacity hover:bg-[var(--color-cream-50)] md:opacity-60 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+          className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--color-cream-50)]/85 text-[var(--color-forest-dark)] shadow-sm backdrop-blur transition-opacity hover:bg-[var(--color-cream-50)] md:opacity-60 md:group-hover:opacity-100 md:focus-visible:opacity-100"
         >
           <Flecha direccion="izquierda" />
         </button>
@@ -97,12 +97,12 @@ export default function CarruselFotos({ producto, imagenes }: { producto: Produc
           type="button"
           onClick={() => ir(actual + 1)}
           aria-label="Foto siguiente"
-          className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--color-cream-50)]/85 text-[var(--color-forest-dark)] shadow-sm backdrop-blur transition-opacity hover:bg-[var(--color-cream-50)] md:opacity-60 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+          className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--color-cream-50)]/85 text-[var(--color-forest-dark)] shadow-sm backdrop-blur transition-opacity hover:bg-[var(--color-cream-50)] md:opacity-60 md:group-hover:opacity-100 md:focus-visible:opacity-100"
         >
           <Flecha direccion="derecha" />
         </button>
 
-        <span className="absolute bottom-3 right-3 rounded-full bg-[var(--color-forest-dark)]/70 px-2.5 py-1 text-[11px] font-medium tracking-wide text-[var(--color-cream-50)]">
+        <span aria-live="polite" className="absolute bottom-3 right-3 rounded-full bg-[var(--color-forest-dark)]/70 px-2.5 py-1 text-[11px] font-medium tracking-wide text-[var(--color-cream-50)]">
           {actual + 1} / {total}
         </span>
       </div>

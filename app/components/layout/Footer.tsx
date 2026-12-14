@@ -27,7 +27,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-4 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+          <h3 className="mb-4 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
             Explorar
           </h3>
           <ul className="space-y-2.5 text-sm text-[var(--color-ink)]">
@@ -41,7 +41,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-4 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+          <h3 className="mb-4 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
             Contacto
           </h3>
           <ul className="space-y-2.5 text-sm text-[var(--color-ink)]">

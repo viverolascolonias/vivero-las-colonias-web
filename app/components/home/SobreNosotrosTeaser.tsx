@@ -7,7 +7,7 @@ export default function SobreNosotrosTeaser() {
     <section className="py-20 md:py-28">
       <Container className="grid items-center gap-12 md:grid-cols-2">
         <div>
-          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
             Sobre Vivero Las Colonias
           </p>
           <h2 className="text-3xl md:text-4xl font-medium text-[var(--color-forest-dark)]">

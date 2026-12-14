@@ -19,6 +19,8 @@ import {
 
 type Paso = "carrito" | "datos" | "confirmado";
 
+const nombreLinea = (i: { nombre: string; subcategoria: string | null }) => (i.subcategoria ? `${i.nombre} (${i.subcategoria})` : i.nombre);
+
 export default function CarritoPage() {
   const { items, actualizarCantidad, quitarItem, totalEstimado, vaciar, revalidar, ultimaValidacion, catalogoAlDia } = useCarrito();
   const [paso, setPaso] = useState<Paso>("carrito");
@@ -180,40 +182,46 @@ export default function CarritoPage() {
                         </p>
                       )}
                       {LIMITAR_POR_STOCK && item.stock <= 5 && (
-                        <p className="mt-0.5 text-xs text-[var(--color-earth)]">
+                        <p className="mt-0.5 text-xs text-[var(--color-earth-text)]">
                           Quedan {item.stock} disponible{item.stock === 1 ? "" : "s"}.
                         </p>
                       )}
                     </div>
 
-                    <div className="flex items-center rounded-full border border-[var(--color-border)]">
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <div className="flex items-center rounded-full border border-[var(--color-border)]" role="group" aria-label={`Cantidad de ${nombreLinea(item)}`}>
+                        <button
+                          type="button"
+                          className="flex h-11 w-11 items-center justify-center rounded-full text-lg text-[var(--color-forest-dark)] hover:bg-[var(--color-cream-200)] disabled:opacity-40"
+                          onClick={() => actualizarCantidad(item.productoId, item.cantidad - 1)}
+                          disabled={item.cantidad <= 1}
+                          aria-label={`Restar una unidad de ${nombreLinea(item)}`}
+                        >
+                          −
+                        </button>
+                        <span className="min-w-8 text-center text-base tabular-nums" aria-live="polite" aria-atomic="true">
+                          <span className="sr-only">Cantidad: </span>
+                          {item.cantidad}
+                        </span>
+                        <button
+                          type="button"
+                          className="flex h-11 w-11 items-center justify-center rounded-full text-lg text-[var(--color-forest-dark)] hover:bg-[var(--color-cream-200)] disabled:opacity-40"
+                          onClick={() => actualizarCantidad(item.productoId, item.cantidad + 1)}
+                          disabled={enMaximo}
+                          aria-label={`Sumar una unidad de ${nombreLinea(item)}`}
+                        >
+                          +
+                        </button>
+                      </div>
                       <button
                         type="button"
-                        className="px-3 py-1.5 text-[var(--color-forest-dark)]"
-                        onClick={() => actualizarCantidad(item.productoId, item.cantidad - 1)}
-                        aria-label="Restar cantidad"
+                        onClick={() => quitarItem(item.productoId)}
+                        className="min-h-11 px-2 text-sm text-[var(--color-earth-text)] underline-offset-2 hover:underline"
+                        aria-label={`Quitar ${nombreLinea(item)} del carrito`}
                       >
-                        −
-                      </button>
-                      <span className="min-w-6 text-center text-sm">{item.cantidad}</span>
-                      <button
-                        type="button"
-                        className="px-3 py-1.5 text-[var(--color-forest-dark)] disabled:opacity-40"
-                        onClick={() => actualizarCantidad(item.productoId, item.cantidad + 1)}
-                        disabled={enMaximo}
-                        aria-label="Sumar cantidad"
-                      >
-                        +
+                        Quitar
                       </button>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => quitarItem(item.productoId)}
-                      className="text-sm text-[var(--color-earth)] hover:underline"
-                    >
-                      Quitar
-                    </button>
                   </li>
                 );
               })}

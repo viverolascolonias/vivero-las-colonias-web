@@ -13,6 +13,9 @@
   --color-sage-light: #ccd3bd;
   --color-sand: #b69c85;
   --color-earth: #92735c;
+  /* Mismo tono tierra, más oscuro SOLO para texto (contraste ≥ 4,5:1 sobre todos
+     los fondos crema; WCAG AA). El tono original se mantiene en fondos y bordes. */
+  --color-earth-text: #7a5e48;
 
   --color-cream: #dbd0c4;
   --color-cream-200: #ede4d6;
@@ -38,6 +41,7 @@
   --color-sage-light: var(--color-sage-light);
   --color-sand: var(--color-sand);
   --color-earth: var(--color-earth);
+  --color-earth-text: var(--color-earth-text);
 
   --color-cream: var(--color-cream);
   --color-cream-200: var(--color-cream-200);

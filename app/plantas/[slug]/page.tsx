@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import FichaProducto from "@/app/components/producto/FichaProducto";
 import type { MigaPan } from "@/app/components/ui/Breadcrumbs";
 import { getProductoBySlug, getPlantas, getOtrasPresentaciones, CATEGORIAS_PLANTAS } from "@/lib/productos";
-import { truncarMetaDescription } from "@/lib/seo";
+import { metaDescripcionProducto } from "@/lib/seo";
 
 export function generateStaticParams() {
   return getPlantas().map((p) => ({ slug: p.slug }));
@@ -18,8 +18,8 @@ export async function generateMetadata({
   const producto = getProductoBySlug(slug);
   if (!producto) return {};
   return {
-    title: producto.nombre,
-    description: producto.descripcion ? truncarMetaDescription(producto.descripcion) : undefined,
+    title: producto.subcategoria ? `${producto.nombre} — ${producto.subcategoria}` : producto.nombre,
+    description: metaDescripcionProducto(producto),
     alternates: { canonical: `/plantas/${producto.slug}` },
   };
 }

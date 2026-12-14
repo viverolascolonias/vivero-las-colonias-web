@@ -53,7 +53,18 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 min-[360px]:gap-4">
+        <div className="flex shrink-0 items-center gap-2 min-[360px]:gap-3 md:gap-4">
+          {/* Buscador: ícono desde 430 px (en pantallas más angostas está en el menú y en cada catálogo). */}
+          <Link
+            href="/buscar"
+            className="hidden min-[430px]:flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-forest-dark)] hover:bg-[var(--color-cream-200)]"
+            aria-label="Buscar productos"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" strokeLinecap="round" />
+            </svg>
+          </Link>
           <Link
             href="/carrito"
             className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-forest-dark)] hover:bg-[var(--color-cream-200)]"
@@ -65,7 +76,7 @@ export default function Header() {
               <circle cx="17" cy="21" r="1.2" />
             </svg>
             {cantidadTotal > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-earth)] text-[10px] font-medium text-[var(--color-cream-50)]">
+              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-earth-text)] text-[10px] font-medium text-[var(--color-cream-50)]">
                 {cantidadTotal}
               </span>
             )}
@@ -93,7 +104,7 @@ export default function Header() {
       {abierto && (
         <nav id="menu-movil" aria-label="Menú principal" className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-cream-50)]">
           <Container className="flex flex-col py-4">
-            {NAV.map((item) => (
+            {[{ href: "/buscar", label: "Buscar productos" }, ...NAV].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

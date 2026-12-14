@@ -18,6 +18,7 @@ export default function FotoProducto({
   sizes,
   hoverZoom = false,
   placeholderVariant = "olive",
+  prioridad = false,
 }: {
   producto: Producto;
   imagen: string | null;
@@ -25,6 +26,8 @@ export default function FotoProducto({
   /** Microinteracción de zoom leve al pasar el mouse (requiere `group` en un ancestro). */
   hoverZoom?: boolean;
   placeholderVariant?: "olive" | "sand" | "sage";
+  /** Primeras fotos visibles (LCP): se cargan de inmediato y con prioridad alta. */
+  prioridad?: boolean;
 }) {
   const hoverClase = hoverZoom ? "transition-transform duration-500 group-hover:scale-[1.03]" : "";
   const alt =
@@ -44,6 +47,7 @@ export default function FotoProducto({
           alt={alt}
           fill
           sizes={sizes}
+          priority={prioridad}
           className={`object-cover ${obtenerClaseObjectPosition(producto.slug)}`}
         />
       </div>

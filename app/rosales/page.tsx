@@ -8,7 +8,7 @@ import { faqJsonLd } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Rosales en Chile — Arbustivos, trepadores y medio pie",
   description:
-    "Compra rosales online en Chile: más de 40 variedades entre arbustivos, trepadores y medio pie, cultivadas por Vivero Las Colonias. Consulta disponibilidad y despacho.",
+    "Rosales arbustivos, trepadores y medio pie cultivados por Vivero Las Colonias. Elige tu variedad por color y forma, con precio y disponibilidad en línea.",
   alternates: { canonical: "/rosales" },
 };
 

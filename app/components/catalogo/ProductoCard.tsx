@@ -12,20 +12,21 @@ import PrecioOferta from "@/app/components/promo/PrecioOferta";
 // `imagen` llega ya resuelta desde GridProductos (Server Component, el
 // único lugar que puede consultar el filesystem) -- este componente es
 // "use client" y solo decide qué renderizar según ese valor.
-export default function ProductoCard({ producto, imagen }: { producto: Producto; imagen: string | null }) {
+export default function ProductoCard({ producto, imagen, prioridad = false }: { producto: Producto; imagen: string | null; prioridad?: boolean }) {
   const href = producto.categoria === "Rosal" ? `/rosales/${producto.slug}` : `/plantas/${producto.slug}`;
   const [modalAbierto, setModalAbierto] = useState(false);
 
   return (
     <div className="group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-cream-50)] transition-shadow hover:shadow-lg hover:shadow-[var(--color-forest)]/10">
       <div className="relative">
-        <Link href={href} className="block" aria-label={`Ver ${producto.nombre}`}>
+        <Link href={href} className="block" tabIndex={-1} aria-hidden="true">
           <div className="relative aspect-square w-full overflow-hidden">
             <FotoProducto
               producto={producto}
               imagen={imagen}
               sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
               hoverZoom
+              prioridad={prioridad}
             />
           </div>
         </Link>
@@ -34,7 +35,7 @@ export default function ProductoCard({ producto, imagen }: { producto: Producto;
           type="button"
           onClick={() => setModalAbierto(true)}
           disabled={!producto.disponible}
-          aria-label={producto.disponible ? `Agregar ${producto.nombre} al carrito` : "Agotado"}
+          aria-label={producto.disponible ? `Agregar ${producto.nombre}${producto.subcategoria ? ` (${producto.subcategoria})` : ""} al carrito` : `${producto.nombre}: agotado`}
           className={`absolute bottom-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-cream-50)] text-[var(--color-forest-dark)] shadow-md transition-colors ${
             producto.disponible ? "hover:bg-[var(--color-cream-200)]" : "cursor-not-allowed opacity-50"
           }`}
@@ -63,9 +64,9 @@ export default function ProductoCard({ producto, imagen }: { producto: Producto;
             </Badge>
           )}
         </div>
-        <h3 className="font-[var(--font-heading)] text-lg text-[var(--color-forest-dark)] transition-colors group-hover:text-[var(--color-forest)]">
+        <h2 className="font-[var(--font-heading)] text-lg text-[var(--color-forest-dark)] transition-colors group-hover:text-[var(--color-forest)]">
           {producto.nombre}
-        </h3>
+        </h2>
         <PieVariedadRosal producto={producto} />
         <div className="mt-2 text-sm text-[var(--color-ink)]">
           <PrecioOferta producto={producto} />

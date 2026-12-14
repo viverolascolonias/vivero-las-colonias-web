@@ -62,7 +62,7 @@ export default function SelectorCompra({ producto }: { producto: Producto }) {
         </Button>
       </div>
       {stockMaximo <= 5 && (
-        <p className="mt-1.5 text-xs text-[var(--color-earth)]">
+        <p className="mt-1.5 text-xs text-[var(--color-earth-text)]">
           Quedan {stockMaximo} disponible{stockMaximo === 1 ? "" : "s"}.
         </p>
       )}

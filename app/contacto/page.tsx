@@ -21,7 +21,7 @@ export default function ContactoPage() {
       <Container>
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Contacto" }]} />
         <div className="mb-14 text-center">
-          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth)]">
+          <p className="mb-3 text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-earth-text)]">
             Hablemos
           </p>
           <h1 className="text-4xl md:text-5xl font-medium text-[var(--color-forest-dark)]">Contacto</h1>
