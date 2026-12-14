@@ -75,9 +75,21 @@ const CLAVE_ESTADO = "catalogo/estado-sync";
 const CLAVE_PENDIENTE = "catalogo/pendiente";
 const DURACION_MS = 2 * 60_000;
 const ESPERA_ERP_MS = 4_000;
+const ESPERA_ERP_REINTENTO_MS = 8_000;
 const CONFIRMACIONES_CAMBIO_MASIVO = 3;
 type MetaCopia = { huella: string; guardado: number };
-type EstadoSync = { ok: boolean; desde: string; detalle?: string };
+/** `desde`: desde cuándo está en este estado (OK o error). `ultimoError`
+ * conserva la causa y duración del último corte aunque ya se haya recuperado
+ * (antes se perdía al volver a OK). `historial`: últimos 10 cambios de estado. */
+type CambioSync = { ok: boolean; en: string; detalle?: string };
+type EstadoSync = {
+  ok: boolean;
+  desde: string;
+  detalle?: string;
+  fallosSeguidos?: number;
+  ultimoError?: { desde: string; hasta?: string; detalle?: string; fallos?: number };
+  historial?: CambioSync[];
+};
 type Pendiente = { huella: string; vistas: number; desde: string; motivo: string };
 
 /** La web no recibe inventario: `stock` queda en 0 solo para compatibilidad
@@ -204,11 +216,45 @@ function armar(datos: Datos, origen: OrigenCatalogo, version: string): Catalogo 
   };
 }
 
-/** Guarda el estado de la sincronización SOLO si cambió (OK ↔ error). */
+/** Guarda el estado de la sincronización. Escribe en KV solo cuando cambia
+ * (OK ↔ error) y, durante un corte, en los primeros 6 fallos y luego 1 de cada
+ * 12 (≈1/hora): así un ERP caído todo el día no agota las 1.000 escrituras
+ * gratuitas de KV. Cada fallo y cada recuperación quedan además en Workers Logs
+ * (console.warn, sin datos privados) para investigar la causa. */
 async function registrarEstado(kv: KVNamespace, ok: boolean, detalle?: string): Promise<void> {
   const previo = (await kv.get<EstadoSync>(CLAVE_ESTADO, "json").catch(() => null)) ?? null;
-  if (previo && previo.ok === ok) return;
-  await kv.put(CLAVE_ESTADO, JSON.stringify({ ok, desde: new Date().toISOString(), detalle } satisfies EstadoSync));
+  const ahora = new Date().toISOString();
+  const historial = (c: CambioSync) => [c, ...(previo?.historial ?? [])].slice(0, 10);
+  if (ok) {
+    if (previo?.ok) return;
+    if (previo && !previo.ok) {
+      console.warn(`[sync-erp] recuperado tras ${previo.fallosSeguidos ?? 1} fallo(s); causa: ${previo.detalle ?? "desconocida"}; desde ${previo.desde}`);
+    }
+    const estado: EstadoSync = {
+      ok: true,
+      desde: ahora,
+      ...(previo && !previo.ok
+        ? { ultimoError: { desde: previo.desde, hasta: ahora, detalle: previo.detalle, fallos: previo.fallosSeguidos ?? 1 } }
+        : previo?.ultimoError
+          ? { ultimoError: previo.ultimoError }
+          : {}),
+      historial: historial({ ok: true, en: ahora }),
+    };
+    await kv.put(CLAVE_ESTADO, JSON.stringify(estado));
+    return;
+  }
+  console.warn(`[sync-erp] fallo: ${detalle ?? "sin detalle"}`);
+  const fallos = previo && !previo.ok ? (previo.fallosSeguidos ?? 1) + 1 : 1;
+  if (previo && !previo.ok && fallos > 6 && fallos % 12 !== 0) return;
+  const estado: EstadoSync = {
+    ok: false,
+    desde: previo && !previo.ok ? previo.desde : ahora,
+    detalle,
+    fallosSeguidos: fallos,
+    ...(previo?.ultimoError ? { ultimoError: previo.ultimoError } : {}),
+    historial: previo && !previo.ok ? (previo.historial ?? []) : historial({ ok: false, en: ahora, detalle }),
+  };
+  await kv.put(CLAVE_ESTADO, JSON.stringify(estado));
 }
 
 export type ResultadoSync = {
@@ -236,13 +282,28 @@ export async function sincronizarConErp(): Promise<ResultadoSync> {
   const datosPrevios = previa?.value && !validarCatalogo(previa.value) ? (previa.value as Datos) : null;
   const huellaPrevia = datosPrevios ? previa?.metadata?.huella : undefined;
 
+  // Recuperación automática: si el ERP no responde a tiempo o responde 5xx
+  // (p. ej. arranque en frío del Worker + D1), se reintenta UNA vez en la
+  // misma ejecución con más plazo antes de registrar el fallo. Si igual falla,
+  // la web sigue con la última copia válida y la tarea de 5 min reintenta.
+  const cabeceras: Record<string, string> = huellaPrevia ? { "If-None-Match": `"${huellaPrevia}"` } : {};
   let r: Response | null = null;
-  try {
-    r = await pedirAlErp("/api/catalogo-publico", ESPERA_ERP_MS, huellaPrevia ? { "If-None-Match": `"${huellaPrevia}"` } : {});
-  } catch (e) {
-    r = null;
-    if (kv) await registrarEstado(kv, false, e instanceof Error ? e.message : "sin respuesta");
+  let causa = "";
+  for (const espera of [ESPERA_ERP_MS, ESPERA_ERP_REINTENTO_MS]) {
+    try {
+      r = await pedirAlErp("/api/catalogo-publico", espera, cabeceras);
+      if (r && r.status >= 500) {
+        causa = `ERP respondió ${r.status}`;
+        continue;
+      }
+      break;
+    } catch (e) {
+      r = null;
+      const nombre = e instanceof Error ? e.name : "";
+      causa = nombre === "TimeoutError" || nombre === "AbortError" ? `ERP sin respuesta en ${espera / 1000} s` : e instanceof Error ? e.message : "sin respuesta";
+    }
   }
+  if (!r && kv) await registrarEstado(kv, false, causa || "sin respuesta");
   if (r?.status === 304 && datosPrevios && huellaPrevia) {
     if (kv) await registrarEstado(kv, true);
     if (actual.version !== huellaPrevia) aplicar(armar(datosPrevios, "erp", huellaPrevia));

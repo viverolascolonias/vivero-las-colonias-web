@@ -318,3 +318,45 @@ los archivos estáticos no cuentan salvo con `run_worker_first`, que NO se usa):
   lectura).
 NO activar en el panel nada que
 pida plan pago (Workers Paid, Argo, Load Balancing, Images Paid, etc.).
+
+## 16. Preparación Fase 1 (14-12-2026) — lista para ejecutar, NO ejecutada
+
+Autorización recibida: preparar todo sin cambiar DNS. Verificación repetida hoy
+(solo lectura, DNS público por DoH y páginas públicas):
+
+| Punto | Resultado 14-12-2026 | Acción el día del cambio |
+|---|---|---|
+| NS | `ns1/ns2.vercel-dns.com`, TTL 21600 s (6 h) | Reemplazar en NIC Chile por los 2 NS de Cloudflare |
+| Apex A | 216.198.79.65 · 64.29.17.1 (Vercel), TTL 1800 | No se copian: Custom Domain del Worker |
+| www A | 64.29.17.65 · 216.198.79.1 (Vercel), TTL 1800 | Ídem |
+| AAAA | No existen | — |
+| TXT | `google-site-verification=Ial7xbd1IZJ2XnOtwg6iBX_ePuT8BIEgKx6UwF8CFHQ`, TTL 60 | Copiar idéntico (ya en `docs/zona-cloudflare-viverolascolonias.cl.txt`) |
+| CAA | letsencrypt.org · pki.goog · sectigo.com | Copiar + agregar `ssl.com` |
+| MX / SPF / DMARC | No existen (contacto@ no recibe correo) | Opcional: Email Routing |
+| DNSSEC (DS en .cl) | No hay DS | Nada que coordinar |
+| robots.txt actual | Allow /, Disallow /carrito, Sitemap apex | Idéntico en `app/robots.ts` (ENTORNO=produccion) |
+| Canonical | `https://viverolascolonias.cl/...` (apex) | Mismo SITE_URL |
+| Sitemap | 86 URLs (48 rosales, 22 plantas, categorías, guías) | Mismas URLs: el ERP publica los mismos 70 productos |
+| Search Console | Propiedad verificada por TXT en el DNS | Al copiar el TXT sigue verificada sin pasos extra |
+| Carrito y WhatsApp | Funcionan en vivero-web (fichas y revalidación /api/carrito) | Repetir la prueba iPhone justo antes |
+| Sincronización ERP | OK; reforzada hoy (reintento + causa del último corte) | Ver CLAUDE.md "Sincronización" |
+| Merchant Center | Feed listo (docs/MERCHANT-CENTER.md) | Registrar después del cambio |
+
+Bloqueos técnicos conocidos: ninguno nuevo. `verificar-antes-de-migrar.mjs`
+debe repetirse desde un entorno que llegue a *.workers.dev (el proxy de las
+sesiones lo bloquea): se ejecuta en la compilación de Workers Builds o lo
+reemplaza la comparación por WebFetch (14-12: fichas Freedom AB/MP/Trepadora,
+robots y sitemap coinciden).
+
+Riesgo a vigilar: HSTS de 2 años → el certificado de Cloudflare debe estar
+activo antes de que los visitantes resuelvan a Cloudflare. Por eso el orden
+es: zona creada y Custom Domains agregados → cambio de NS en horario de bajo
+tráfico (domingo 23:00) → verificar certificado apex y www en minutos.
+
+Reversión: sección 6 (sin cambios). Vercel y su zona DNS NO se tocan durante
+30 días.
+
+Intervenciones de la dueña (todas desde Safari, con guía paso a paso):
+1) autorizar fecha/hora; 2) crear la zona Free en Cloudflare (2 min);
+3) cambiar los 2 NS en NIC Chile (5 min); 4) si el token no alcanza, agregar
+los 2 Custom Domains (2 min).

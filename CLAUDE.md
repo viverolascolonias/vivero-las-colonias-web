@@ -75,6 +75,20 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
 - Medido: cambio de precio/estado visible en ~1–5 min (todas las instancias
   en ≤ ~5 min por memoria + consistencia eventual de KV).
 - `stock` siempre 0 en la web; disponibilidad = campo `disponible` del ERP.
+- 14-12-2026: si el ERP no responde en 4 s o da 5xx se reintenta UNA vez en la
+  misma ejecución con 8 s (arranque en frío Worker+D1). `catalogo/estado-sync`
+  guarda ahora `fallosSeguidos`, `ultimoError` (desde/hasta/causa, se conserva
+  tras recuperarse) e `historial` (10 cambios); durante un corte escribe solo
+  los primeros 6 fallos y luego 1 de cada 12 (cupo KV). Cada fallo y cada
+  recuperación quedan en Workers Logs como `[sync-erp] ...`. Todo visible en
+  `/api/estado-catalogo` → `ultimaSincronizacion`.
+
+## Google Merchant Center (14-12-2026)
+
+- `/feed/google.xml` (lib/feedGoogle.ts + app/feed/google.xml/route.ts), desde el
+  catálogo vigente; `?diagnostico=1` lista omitidos. Sin GTIN, condición,
+  envíos, devoluciones ni sale_price (no inventar). Validar con
+  `node scripts/nube/validar-feed-google.mjs`. Detalle: docs/MERCHANT-CENTER.md.
 
 ## Estados comerciales (los decide el ERP, tabla `web_estado_producto`)
 
