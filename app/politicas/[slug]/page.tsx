@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Container from "@/app/components/ui/Container";
 import Breadcrumbs from "@/app/components/ui/Breadcrumbs";
 import { env } from "cloudflare:workers";
-import { POLITICAS, POLITICAS_APROBADAS, POLITICAS_VISIBLES, politicaPorSlug } from "@/lib/politicas";
+import { POLITICAS_APROBADAS, POLITICAS_VISIBLES, politicaPorSlug } from "@/lib/politicas";
 import FranjaBorrador from "@/app/politicas/FranjaBorrador";
 
 // Doble resguardo: además del interruptor de compilación (POLITICAS_VISIBLES),
