@@ -7,8 +7,7 @@ Agrega las plantas al carrito, elige cómo quieres recibirlas, completa tus dato
 
 ## ¿Puedo pagar en la página web?
 
-Por ahora no. Coordinamos el pago al confirmar tu pedido por WhatsApp.
-<!-- PENDIENTE: indicar medios de pago aceptados. -->
+Por ahora no. Aceptamos transferencia bancaria y, en compras presenciales, efectivo. El pago se realiza dentro de las 48 horas siguientes a la confirmación del pedido.
 
 ## ¿Los productos «Disponible» están asegurados?
 
@@ -45,6 +44,10 @@ No necesariamente: el traslado puede causar un estrés temporal. Revisa la [Guí
 ## ¿Qué hago si recibo una variedad equivocada o una planta dañada?
 
 Escríbenos preferentemente dentro de las primeras 24 horas con fotografías. Si el error es nuestro, reponemos la planta sin costo. Este plazo no limita tus derechos legales. Detalles en la [Política de garantías, cambios y devoluciones](/politicas/garantias-cambios-devoluciones).
+
+## ¿Puedo arrepentirme de una compra?
+
+Sí. En las compras a distancia tienes derecho a retracto dentro de los 10 días siguientes a la recepción de las plantas. Además, si una planta presenta un defecto, tienes 6 meses de garantía legal. Detalles en la [Política de garantías, cambios y devoluciones](/politicas/garantias-cambios-devoluciones).
 
 ## ¿Ofrecen precios por cantidad?
 

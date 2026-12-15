@@ -41,3 +41,30 @@ aprobación. Claude no es abogado: se recomienda revisión jurídica.
   precios individuales, promociones desde el ERP, retiro con cita previa).
 - «Disponibilidad sujeta a confirmación por WhatsApp» (lib/config.ts) es
   coherente con los términos (confirmación antes del pago).
+
+
+## Decisiones de la dueña (15-12-2026) — aplicadas a los borradores
+- RUT 78.520.159-0 (dígito verificador válido por módulo 11; no verificado
+  contra el registro del SII desde la sesión).
+- Pagos: transferencia y efectivo presencial; 48 h desde la confirmación;
+  liberación de reserva previo aviso (ERP: alertas, sin cancelación automática).
+- Reclamos: 2 días hábiles (objetivo); devoluciones por transferencia en 10
+  días hábiles (objetivo); prevalecen los plazos legales.
+- Costos de errores atribuibles al vivero: a cargo del vivero.
+- Retracto: SE MANTIENE (opción A). No se excluye sin revisión jurídica.
+- Garantías: 3 correcciones incorporadas (6 meses; frase sección 7;
+  garantía y retracto separados como secciones 9 y 10).
+- Correo: contacto@ → Email Routing a viverolascoloniaspaine@gmail.com en la
+  migración; mientras tanto la web muestra Gmail + WhatsApp (en pruebas).
+
+## Aún pendiente (no bloquea el desarrollo)
+- IVA: la dueña informó que los precios actuales NO incluyen IVA; contradice
+  la convención de nov-2026 (precio público con IVA). Contador debe resolver
+  antes de publicar; la ley exige informar el precio final total.
+- Retracto: quién paga el traslado de vuelta y cómo se acredita el estado de
+  una planta viva devuelta (revisión jurídica).
+- Confirmación escrita del contrato: SERNAC indica que si la empresa no envía
+  confirmación escrita, el plazo de retracto se extiende a 90 días → el
+  vivero debe enviar siempre la confirmación por escrito (WhatsApp/correo).
+- Vigencia Ley 21.719 (1-12-2026 vs 15-10-2027 por Ley 21.855): confirmar.
+- Plazo tributario de conservación de datos: contador.

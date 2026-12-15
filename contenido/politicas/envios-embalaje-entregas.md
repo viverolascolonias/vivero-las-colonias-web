@@ -1,7 +1,7 @@
 <!-- BORRADOR 15-12-2026 para aprobación de la dueña. Condiciones confirmadas por la dueña el 14-12-2026. Los montos de embalaje se muestran en la web desde la configuración del ERP. Puntos a confirmar: docs/politicas/REVISION-JURIDICA.md -->
 # Política de envíos, embalaje y entregas
 
-Vivero Las Colonias SpA
+Vivero Las Colonias SpA · RUT 78.520.159-0
 
 Somos productores de rosales y plantas ornamentales en Paine, Región Metropolitana. Despachamos a todo Chile, sujeto a la cobertura y a las condiciones de cada servicio de transporte.
 

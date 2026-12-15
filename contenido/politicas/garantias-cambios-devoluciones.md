@@ -1,4 +1,4 @@
-<!-- Texto entregado por la dueña el 14-12-2026, SIN cambios de redacción (solo formato Markdown). Correcciones propuestas: docs/politicas/REVISION-JURIDICA.md -->
+<!-- Texto de la dueña (14-12-2026) con las correcciones aprobadas preliminarmente el 15-12-2026: plazo de garantía legal, frase de la sección 7, garantía y retracto en secciones separadas, plazos de respuesta y devolución, costos a cargo del vivero cuando el error es suyo. Pendiente: revisión jurídica (docs/politicas/REVISION-JURIDICA.md). -->
 # Política de garantías, cambios y devoluciones
 
 Vivero Las Colonias SpA
@@ -80,11 +80,13 @@ Cuando corresponda, gestionaremos una solución directamente con el cliente, sin
 
 Nuestra política comercial prioriza la reposición de plantas cuando se comprueba un inconveniente atribuible a nuestro vivero.
 
-Como beneficio comercial voluntario, no ofrecemos devoluciones de dinero por simples cambios de preferencia personal, sin perjuicio del derecho a retracto y demás derechos establecidos por la legislación vigente.
+No realizamos devoluciones de dinero por simple cambio de preferencia, sin perjuicio del derecho a retracto y de la garantía legal establecidos por la ley (secciones 9 y 10).
 
 Cuando corresponda ejercer la garantía legal, el consumidor podrá optar por el cambio del producto, su reparación gratuita cuando resulte aplicable o la devolución del dinero pagado.
 
-Las reposiciones no tendrán costo adicional para el cliente cuando correspondan a una responsabilidad de Vivero Las Colonias.
+Las reposiciones no tendrán costo adicional para el cliente cuando correspondan a una responsabilidad de Vivero Las Colonias. Cuando exista un error, defecto o incumplimiento atribuible a nuestro vivero, asumiremos los costos de transporte de la solución que legalmente proceda.
+
+Cuando corresponda devolver dinero, lo haremos mediante transferencia bancaria, en un plazo objetivo de 10 días hábiles. Prevalecerán siempre los plazos y condiciones obligatorios que establezca la normativa vigente.
 
 ## 8. Cuidados posteriores a la entrega
 
@@ -104,17 +106,25 @@ Los daños ocasionados exclusivamente por condiciones ambientales desfavorables,
 
 Estas circunstancias no excluyen la responsabilidad del vivero cuando exista un defecto de origen o un incumplimiento de las condiciones de venta.
 
-## 9. Garantía legal y derecho a retracto
+## 9. Garantía legal
 
 Vivero Las Colonias respeta los derechos establecidos en la Ley N.º 19.496 sobre Protección de los Derechos de los Consumidores y demás normativa chilena aplicable.
 
-Cuando proceda la garantía legal, el consumidor podrá ejercer los derechos y alternativas establecidos por la legislación vigente, dentro de los plazos correspondientes.
+Si un producto presenta un defecto o no corresponde a lo ofrecido, dentro de los 6 meses siguientes a su recepción podrás elegir, según proceda, entre la reposición (cambio) del producto, su reparación gratuita cuando resulte aplicable o la devolución del dinero pagado. Este derecho es irrenunciable y no se condiciona a la devolución del embalaje original.
 
-En las compras realizadas por internet, se respetará el derecho a retracto de 10 días desde la recepción del producto cuando resulte aplicable.
+## 10. Derecho a retracto
 
-Cualquier excepción legal al derecho a retracto deberá estar debidamente justificada por la naturaleza del producto e informarse de manera clara antes de confirmar la compra.
+En las compras a distancia (página web, WhatsApp u otros medios electrónicos) puedes arrepentirte de la compra sin expresar causa dentro de los 10 días siguientes a la recepción de las plantas.
 
-## 10. Asesoría postventa gratuita
+Para ejercerlo:
+
+* Avísanos dentro de ese plazo por cualquiera de nuestros canales de atención, indicando tu nombre y la referencia del pedido. Puedes usar el mismo medio que utilizaste para comprar.
+* Coordinaremos contigo la devolución de las plantas, que deben restituirse en el estado en que fueron recibidas.
+* Te devolveremos las sumas pagadas mediante transferencia bancaria, sin retener gastos, dentro de los plazos que establece la ley.
+
+<!-- PENDIENTE REVISIÓN JURÍDICA: quién asume el costo del traslado de vuelta en el retracto y cómo se acredita el "estado en que fueron recibidas" tratándose de plantas vivas. No excluir el retracto sin visto bueno jurídico (decisión 11A, 15-12-2026). -->
+
+## 11. Asesoría postventa gratuita
 
 Como productores, nuestro compromiso no termina con la entrega del pedido.
 
@@ -130,11 +140,13 @@ Ofrecemos orientación postventa gratuita a nuestros clientes en materias de:
 
 Nuestro objetivo es acompañar a cada cliente para favorecer el establecimiento y desarrollo saludable de sus plantas.
 
-## 11. Canales de atención
+## 12. Canales y plazos de atención
 
-Para solicitar asesoría, informar inconvenientes o gestionar una reposición, cambio o devolución, nuestros clientes pueden comunicarse a través de los canales oficiales disponibles en nuestra página web.
+Para solicitar asesoría, informar inconvenientes, ejercer la garantía legal o el derecho a retracto, o gestionar una reposición, cambio o devolución, escríbenos por WhatsApp o al correo indicado en nuestra página de [Contacto](/contacto).
 
-Vivero Las Colonias SpA
+Responderemos tus reclamos en un plazo objetivo de 2 días hábiles. Prevalecerán siempre los plazos obligatorios que establezca la normativa vigente.
+
+Vivero Las Colonias SpA · RUT 78.520.159-0
 
 Productores de rosales y plantas ornamentales.
 

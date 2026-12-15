@@ -9,7 +9,7 @@ Estos términos regulan las compras de plantas realizadas a través de www.viver
 
 Vivero Las Colonias SpA, productores de rosales y plantas ornamentales.
 Domicilio: Pedro Aguirre Cerda, Las Colonias de Paine, Parcela 17, Paine, Región Metropolitana, Chile.
-<!-- PENDIENTE: RUT de la empresa y, si corresponde, representante legal (dato que debe entregar la dueña). -->
+RUT: 78.520.159-0.
 
 ## 2. Productos
 
@@ -20,7 +20,8 @@ Domicilio: Pedro Aguirre Cerda, Las Colonias de Paine, Parcela 17, Paine, Regió
 ## 3. Precios
 
 - Los precios se expresan en pesos chilenos.
-<!-- PENDIENTE: confirmar con el contador si los precios publicados incluyen IVA y dejarlo escrito aquí. -->
+<!-- PENDIENTE (contador): la dueña informó el 15-12-2026 que los precios actuales NO incluyen IVA, lo que contradice la convención registrada en noviembre (precio público con IVA incluido). Debe resolverse antes de publicar: la ley exige informar el precio final total. Redacción provisional neutra abajo. -->
+- Antes de confirmar tu pedido te informamos el precio final total que corresponde pagar, incluidos los impuestos aplicables.
 - Las promociones y los precios por cantidad indican sus condiciones (por ejemplo, cantidad mínima y fecha de término) junto al producto y en el carrito, y se aplican mientras estén vigentes.
 - El costo de embalaje y el de transporte se informan por separado según la [Política de envíos, embalaje y entregas](/politicas/envios-embalaje-entregas).
 - Si al confirmar un pedido el precio o la disponibilidad de alguna planta cambió, te lo informaremos antes de cualquier pago y podrás aceptar el cambio o desistir de ese producto sin costo.
@@ -31,7 +32,11 @@ Domicilio: Pedro Aguirre Cerda, Las Colonias de Paine, Parcela 17, Paine, Regió
 2. Completas tus datos y envías el pedido; se abre WhatsApp con el detalle y una referencia de pedido.
 3. Nuestro equipo revisa el pedido y te confirma disponibilidad, precio total, embalaje y transporte.
 4. La compra queda confirmada cuando ambas partes aceptan esas condiciones y se registra el pago.
-<!-- PENDIENTE: medios de pago aceptados y plazo para pagar una vez confirmado el pedido (los define la dueña). -->
+Medios de pago: transferencia bancaria y, en compras presenciales, efectivo.
+
+El pago debe realizarse dentro de las 48 horas siguientes a la confirmación del pedido. Si no se recibe en ese plazo, el vivero podrá liberar la reserva de las plantas, previo aviso al cliente.
+
+Te enviaremos por escrito (WhatsApp o correo) la confirmación de tu pedido con su detalle y total.
 
 Hoy no recibimos pagos en línea desde la página web.
 
@@ -45,8 +50,11 @@ Las modalidades, costos de embalaje y condiciones de transporte se describen en 
 
 ## 7. Garantía legal, cambios, devoluciones y derecho a retracto
 
-Se rigen por nuestra [Política de garantías, cambios y devoluciones](/politicas/garantias-cambios-devoluciones) y por la Ley N.º 19.496.
-<!-- PENDIENTE DECISIÓN (dueña + revisión jurídica): mantener el derecho a retracto de 10 días o comunicar su exclusión para plantas vivas conforme al reglamento vigente. Este apartado debe quedar coherente con la decisión. -->
+Se rigen por nuestra [Política de garantías, cambios y devoluciones](/politicas/garantias-cambios-devoluciones) y por la Ley N.º 19.496:
+
+- Garantía legal: 6 meses desde la recepción, con las alternativas de reposición, reparación o devolución del dinero, según proceda.
+- Derecho a retracto: en las compras a distancia puedes arrepentirte dentro de los 10 días siguientes a la recepción de las plantas.
+- No realizamos devoluciones de dinero por simple cambio de preferencia fuera de esos derechos.
 
 ## 8. Datos personales
 
@@ -54,7 +62,7 @@ Tratamos tus datos solo para gestionar tu pedido y la atención postventa, segú
 
 ## 9. Atención al cliente
 
-Puedes contactarnos por WhatsApp o por los canales indicados en nuestra página de [Contacto](/contacto), de lunes a sábado de 09:00 a 18:00 horas.
+Puedes contactarnos por WhatsApp o por los canales indicados en nuestra página de [Contacto](/contacto), de lunes a sábado de 09:00 a 18:00 horas. Respondemos los reclamos en un plazo objetivo de 2 días hábiles.
 
 ## 10. Cambios a estos términos
 

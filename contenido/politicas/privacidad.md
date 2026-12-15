@@ -1,4 +1,4 @@
-<!-- BORRADOR 15-12-2026 para aprobación de la dueña y revisión jurídica. Basado en lo que la web y el ERP realmente hacen (verificado en el código). Revisar la fecha de vigencia de la Ley N.º 21.719 (había un proyecto para postergarla a octubre de 2027). -->
+<!-- BORRADOR 15-12-2026 (aprobación preliminar). Basado en lo que la web y el ERP realmente hacen. Ley N.º 21.719: su texto fija vigencia el 1-12-2026; un despacho de Garrigues informa la Ley N.º 21.855 que la posterga al 15-10-2027. Confirmar en BCN antes de publicar; la redacción sirve en ambos casos. Plazo tributario de conservación: confirmar con el contador. -->
 # Política de privacidad y protección de datos personales
 
 Vivero Las Colonias SpA
@@ -8,7 +8,7 @@ Respetamos tu privacidad. Esta política explica qué datos personales recopilam
 ## 1. Responsable del tratamiento
 
 Vivero Las Colonias SpA, Pedro Aguirre Cerda, Las Colonias de Paine, Parcela 17, Paine, Región Metropolitana, Chile.
-<!-- PENDIENTE: RUT y canal formal para solicitudes de datos (correo operativo). -->
+RUT: 78.520.159-0. Canal para solicitudes sobre tus datos: WhatsApp o el correo indicado en nuestra página de [Contacto](/contacto).
 
 ## 2. Qué datos recopilamos
 
@@ -41,8 +41,9 @@ Solo cuando es necesario para cumplir tu pedido o la ley:
 
 ## 5. Almacenamiento y seguridad
 
-Guardamos los datos de pedidos en nuestro sistema de gestión, con acceso restringido mediante autenticación segura, comunicaciones cifradas y respaldos cifrados. Los conservamos mientras sean necesarios para las finalidades indicadas y por los plazos que exijan las normas tributarias y contables.
-<!-- PENDIENTE: confirmar plazo de conservación con el contador. -->
+Guardamos los datos de pedidos en nuestro sistema de gestión, con acceso restringido mediante autenticación segura, comunicaciones cifradas y respaldos cifrados.
+
+Conservamos los datos necesarios para la gestión comercial, la atención postventa y el cumplimiento de obligaciones legales y tributarias, durante los plazos que esas obligaciones exijan. Los datos que ya no sean necesarios se eliminan o anonimizan de forma segura.
 
 ## 6. Tus derechos
 
