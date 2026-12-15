@@ -32,6 +32,7 @@ RUT: 78.520.159-0.
 2. Completas tus datos y envías el pedido; se abre WhatsApp con el detalle y una referencia de pedido.
 3. Nuestro equipo revisa el pedido y te confirma disponibilidad, precio total, embalaje y transporte.
 4. La compra queda confirmada cuando ambas partes aceptan esas condiciones y se registra el pago.
+
 Medios de pago: transferencia bancaria y, en compras presenciales, efectivo.
 
 El pago debe realizarse dentro de las 48 horas siguientes a la confirmación del pedido. Si no se recibe en ese plazo, el vivero podrá liberar la reserva de las plantas, previo aviso al cliente.
