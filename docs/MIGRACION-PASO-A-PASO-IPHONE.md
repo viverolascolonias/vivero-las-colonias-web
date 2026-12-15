@@ -1,6 +1,28 @@
 # Migración de www.viverolascolonias.cl a Cloudflare — guía para el iPhone
 
 Estado: LISTA, NO AUTORIZADA (14-12-2026). Nada de esto se ha ejecutado.
+Fecha PROVISIONAL propuesta por la dueña: **domingo 27-12-2026, 23:00 (Chile,
+UTC−3)** = lunes 28-12-2026 02:00 UTC.
+
+## Calendario hacia el 27-12 (provisional)
+
+| Cuándo | Qué | Quién |
+|---|---|---|
+| Al autorizarse | Publicación coordinada ERP + web (docs/PUBLICACION-COORDINADA.md) | Claude (con autorización) |
+| Hasta el 20-12 | Conector Vivero conectado; códigos de recuperación guardados | Dueña (5 min) |
+| 21-12 | Promoción Navidad termina sola; decidir la siguiente desde el ERP | Dueña |
+| 21–23-12 | Momento 1: crear la zona Free en Cloudflare + captura | Dueña (3 min) |
+| 21–23-12 | Cargar TXT + CAA en la zona, borrar A/CNAME importados de Vercel en la zona NUEVA (no en Vercel), comprobar zona | Claude |
+| 24–26-12 | Ensayo general en vivero-web.workers.dev: 86/86 URLs, fichas = ERP, carrito/WhatsApp, feed, frescura al día, CPU | Claude |
+| 27-12 ~20:00 | Último ensayo + «listo / no listo» enviado a la dueña | Claude |
+| 27-12 23:00 | Momento 2 (dominios del Worker + NS en NIC Chile) | Dueña (7 min) |
+| 27-12 23:00–28-12 05:00 | Verificación continua (certificados, URLs, SEO, carrito, feed); reversión si algo falla | Claude |
+| 28-12 | Search Console: reenviar sitemap; Merchant Center (si se autoriza) | Claude / dueña |
+| 28-12 → 27-01 | Seguimiento 30 días; Vercel intacto | Claude |
+
+Criterios de «NO listo» (se posterga sin costo): alguna URL del sitemap ≠ 200/301,
+noindex en producción, frescura desactualizada, ERP de producción sin respaldo
+verificado del día, o Workers con errores.
 Plan técnico completo y reversión detallada: `docs/MIGRACION-DOMINIO.md`.
 
 Tiempo total de la dueña: ~10 minutos, en 3 momentos. Todo desde Safari.
