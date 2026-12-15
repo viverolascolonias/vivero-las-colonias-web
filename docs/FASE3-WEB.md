@@ -49,3 +49,5 @@ politicas_indice, politica_envios, pie_enlaces.
 - Correo del dominio: Email Routing tras migrar (interruptor `CORREO_DOMINIO_ACTIVO`).
 - Leyenda de impuestos: definición del contador (`TEXTO_IMPUESTOS`).
 - ERP: debe exponer `embalaje` en /api/catalogo-publico (contrato documentado); mientras no, la web usa la tarifa por defecto nueva.
+
+- 15-12-2026: Workers Builds conectado en `vivero-web-prueba` (rama claude/web-cloudflare-pruebas, scripts/nube/construir-pruebas.sh, Static Assets).
