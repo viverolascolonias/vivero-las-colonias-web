@@ -63,6 +63,12 @@ function ahorroDeSolicitudes(): Plugin {
 }
 
 export default defineConfig({
+  // Entorno de COMPILACIÓN (no secreto): "produccion" solo en Workers Builds de
+  // vivero-web (scripts/nube/construir-produccion.sh). Lo usan interruptores
+  // que deben decidirse al compilar, p. ej. ocultar políticas no aprobadas.
+  define: {
+    "process.env.VLC_ENTORNO_COMPILACION": JSON.stringify(process.env.VLC_ENTORNO_COMPILACION ?? "pruebas"),
+  },
   plugins: [
     ahorroDeSolicitudes(),
     vinext(),

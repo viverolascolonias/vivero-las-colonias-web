@@ -2,8 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Container from "@/app/components/ui/Container";
 import Breadcrumbs from "@/app/components/ui/Breadcrumbs";
-import { POLITICAS, POLITICAS_APROBADAS } from "@/lib/politicas";
+import { env } from "cloudflare:workers";
+import { notFound } from "next/navigation";
+import { POLITICAS, POLITICAS_APROBADAS, POLITICAS_VISIBLES } from "@/lib/politicas";
 import FranjaBorrador from "@/app/politicas/FranjaBorrador";
+
+// Doble resguardo: además del interruptor de compilación (POLITICAS_VISIBLES),
+// en un Worker con ENTORNO=produccion las políticas no aprobadas responden 404.
+export const dynamic = "force-dynamic";
+function ocultas(): boolean {
+  if (POLITICAS_APROBADAS) return false;
+  if (!POLITICAS_VISIBLES) return true;
+  return (env as unknown as { ENTORNO?: string }).ENTORNO === "produccion";
+}
 
 export const metadata: Metadata = {
   title: "Políticas y ayuda",
@@ -13,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default function PoliticasPage() {
+  if (ocultas()) notFound();
   const grupos = ["Condiciones", "Guías y ayuda"] as const;
   return (
     <div className="py-16 md:py-20">

@@ -65,3 +65,16 @@ export const SLUGS_NO_PUBLICADOS: string[] = [
   "freedom-trepadora",
   "iceberg-trepadora",
 ];
+
+/**
+ * Leyenda de impuestos junto a precios (ficha y carrito). DESACTIVADA (null):
+ * la dueña informó el 15-12-2026 que los precios actuales NO incluyen IVA, lo
+ * que contradice una convención anterior; está pendiente la confirmación del
+ * contador. NO cambia ningún precio: solo muestra el texto que se apruebe,
+ * p. ej. "Precios con IVA incluido" o "Precios + IVA".
+ */
+export const TEXTO_IMPUESTOS: string | null = null;
+
+/** Medios de pago y plazo aprobados por la dueña (15-12-2026). Carrito y WhatsApp. */
+export const TEXTO_MEDIOS_PAGO =
+  "Medios de pago: transferencia bancaria (o efectivo al retirar). Pago dentro de 48 h desde la confirmación.";

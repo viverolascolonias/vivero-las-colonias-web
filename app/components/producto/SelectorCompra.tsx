@@ -1,5 +1,6 @@
 "use client";
 
+import { TEXTO_IMPUESTOS } from "@/lib/config";
 import { Button } from "@/app/components/ui/Button";
 import { formatCLP } from "@/lib/format";
 import { useCompraRapida } from "./useCompraRapida";
@@ -40,7 +41,7 @@ export default function SelectorCompra({ producto }: { producto: Producto }) {
         <div className="flex items-center justify-center rounded-full border border-[var(--color-border)]">
           <button
             type="button"
-            className="px-3 py-2 text-[var(--color-forest-dark)]"
+            className="min-h-[44px] min-w-[44px] px-3 py-2 text-[var(--color-forest-dark)]"
             onClick={restar}
             aria-label={`Restar cantidad de ${producto.nombre}`}
           >
@@ -49,7 +50,7 @@ export default function SelectorCompra({ producto }: { producto: Producto }) {
           <span className="min-w-6 text-center text-sm">{cantidad}</span>
           <button
             type="button"
-            className="px-3 py-2 text-[var(--color-forest-dark)] disabled:opacity-40"
+            className="min-h-[44px] min-w-[44px] px-3 py-2 text-[var(--color-forest-dark)] disabled:opacity-40"
             onClick={sumar}
             disabled={enMaximo}
             aria-label={`Sumar cantidad de ${producto.nombre}`}
@@ -67,6 +68,7 @@ export default function SelectorCompra({ producto }: { producto: Producto }) {
         </p>
       )}
       <AvisoDisponibilidad className="mt-2" />
+      {TEXTO_IMPUESTOS && <p className="mt-1 text-xs text-[var(--color-ink-soft)]">{TEXTO_IMPUESTOS}</p>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { TEXTO_MEDIOS_PAGO } from "@/lib/config";
 import { formatCLP } from "@/lib/format";
 import { promocionActual, resolverPrecioUnitario, totalArbustivas } from "@/lib/precios";
 import type { ItemCarrito } from "@/app/components/carrito/CarritoContext";
@@ -153,6 +154,7 @@ export function construirMensajeWhatsApp(
     ``,
     `ℹ️ ${notaTipoEntrega(datos.tipoEntrega)}`,
     catalogoDesactualizado ? `⚠️ Precios y disponibilidad en actualización: el vivero los confirmará antes de cualquier pago.` : null,
+    TEXTO_MEDIOS_PAGO,
     `⚠️ Pedido preliminar${r.preciosPorConfirmar ? ", con precios por confirmar" : ""}: el vivero confirmará la disponibilidad y coordinará la entrega por WhatsApp. Este mensaje no constituye una compra confirmada.`,
   ]
     .filter((linea) => linea !== null)

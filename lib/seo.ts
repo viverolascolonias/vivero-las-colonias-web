@@ -5,7 +5,15 @@
 
 export const SITE_URL = "https://viverolascolonias.cl";
 export const SITE_NAME = "Vivero Las Colonias";
-export const SITE_EMAIL = "contacto@viverolascolonias.cl";
+/** Correo del dominio. NO recibe mensajes hasta migrar el dominio a Cloudflare
+ * y activar Email Routing (previsto 27-12-2026 → reenvío a Gmail). */
+export const CORREO_DOMINIO = "contacto@viverolascolonias.cl";
+/** Correo provisional que SÍ recibe mensajes (decisión de la dueña 15-12-2026). */
+export const CORREO_PROVISIONAL = "viverolascoloniaspaine@gmail.com";
+/** Interruptor único: pasar a true cuando contacto@ reciba correo (Email Routing verificado). */
+export const CORREO_DOMINIO_ACTIVO = false;
+/** Correo visible en el sitio y en los datos estructurados (Organization). */
+export const SITE_EMAIL = CORREO_DOMINIO_ACTIVO ? CORREO_DOMINIO : CORREO_PROVISIONAL;
 export const INSTAGRAM_URL = "https://instagram.com/viverolascoloniaschile";
 
 /**

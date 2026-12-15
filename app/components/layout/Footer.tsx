@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SITE_EMAIL } from "@/lib/seo";
+import { POLITICAS_VISIBLES } from "@/lib/politicasConfig";
 import Image from "next/image";
 import Container from "@/app/components/ui/Container";
 import { linkWhatsApp } from "@/lib/whatsapp";
@@ -52,12 +54,13 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="hover:text-[var(--color-forest)]"
               >
-                +56 9 2365 2575
+                WhatsApp +56 9 2365 2575
               </a>
+              <span className="block text-xs text-[var(--color-ink-soft)]">Canal principal de atención</span>
             </li>
             <li>
-              <a href="mailto:contacto@viverolascolonias.cl" className="hover:text-[var(--color-forest)]">
-                contacto@viverolascolonias.cl
+              <a href={`mailto:${SITE_EMAIL}`} className="break-all hover:text-[var(--color-forest)]">
+                {SITE_EMAIL}
               </a>
             </li>
             <li>
@@ -79,6 +82,7 @@ export default function Footer() {
           <p className="text-xs text-[var(--color-ink-soft)]">
             © {new Date().getFullYear()} Vivero Las Colonias. Todos los derechos reservados.
           </p>
+          {POLITICAS_VISIBLES && (
           <nav aria-label="Políticas" className="flex flex-wrap gap-x-5 text-xs text-[var(--color-ink-soft)]">
             <Link href="/politicas/terminos-y-condiciones" className="inline-flex min-h-[44px] items-center hover:text-[var(--color-forest)]">Términos y condiciones</Link>
             <Link href="/politicas/envios-embalaje-entregas" className="inline-flex min-h-[44px] items-center hover:text-[var(--color-forest)]">Envíos y embalaje</Link>
@@ -86,6 +90,7 @@ export default function Footer() {
             <Link href="/politicas/privacidad" className="inline-flex min-h-[44px] items-center hover:text-[var(--color-forest)]">Privacidad</Link>
             <Link href="/politicas/preguntas-frecuentes" className="inline-flex min-h-[44px] items-center hover:text-[var(--color-forest)]">Preguntas frecuentes</Link>
           </nav>
+          )}
         </Container>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 import Container from "@/app/components/ui/Container";
 import { LinkButton } from "@/app/components/ui/Button";
 import { linkWhatsApp } from "@/lib/whatsapp";
+import { SITE_EMAIL } from "@/lib/seo";
 
 const CANALES = [
   {
@@ -17,8 +18,8 @@ const CANALES = [
   },
   {
     label: "Correo",
-    valor: "contacto@viverolascolonias.cl",
-    href: "mailto:contacto@viverolascolonias.cl",
+    valor: SITE_EMAIL,
+    href: `mailto:${SITE_EMAIL}`,
     icono: (
       <>
         <rect x="3.5" y="5" width="17" height="14" rx="2.5" />

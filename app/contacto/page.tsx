@@ -3,7 +3,7 @@ import Container from "@/app/components/ui/Container";
 import WhatsAppButton from "@/app/components/ui/WhatsAppButton";
 import ContactoForm from "@/app/components/contacto/ContactoForm";
 import Breadcrumbs from "@/app/components/ui/Breadcrumbs";
-import { SITE_ADDRESS, HORARIO_CONTACTO, NOTA_ATENCION_PRESENCIAL } from "@/lib/seo";
+import { SITE_ADDRESS, SITE_EMAIL, HORARIO_CONTACTO, NOTA_ATENCION_PRESENCIAL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -78,6 +78,7 @@ export default function ContactoPage() {
               </div>
               <div>
                 <h2 className="font-[var(--font-heading)] text-lg text-[var(--color-forest-dark)]">WhatsApp</h2>
+                <p className="text-xs font-medium tracking-[0.15em] uppercase text-[var(--color-earth-text)]">Canal principal de atención</p>
                 <p className="text-sm text-[var(--color-ink-soft)]">+56 9 2365 2575</p>
                 <p className="mt-1 text-sm text-[var(--color-ink-soft)]">Horario de contacto: {HORARIO_CONTACTO}</p>
                 <WhatsAppButton className="mt-3">Escríbenos</WhatsAppButton>
@@ -94,11 +95,12 @@ export default function ContactoPage() {
               <div>
                 <h2 className="font-[var(--font-heading)] text-lg text-[var(--color-forest-dark)]">Correo</h2>
                 <a
-                  href="mailto:contacto@viverolascolonias.cl"
-                  className="text-sm text-[var(--color-ink-soft)] hover:text-[var(--color-forest)]"
+                  href={`mailto:${SITE_EMAIL}`}
+                  className="break-all text-sm text-[var(--color-ink-soft)] hover:text-[var(--color-forest)]"
                 >
-                  contacto@viverolascolonias.cl
+                  {SITE_EMAIL}
                 </a>
+                <p className="mt-1 text-xs text-[var(--color-ink-soft)]">Para respuestas más rápidas, escríbenos por WhatsApp.</p>
               </div>
             </div>
 

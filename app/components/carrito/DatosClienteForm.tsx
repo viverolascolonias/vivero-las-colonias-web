@@ -13,6 +13,8 @@ import {
   type TipoEntregaWeb,
 } from "@/lib/pedidoWeb";
 import { embalajeVigente, notaTipoEntrega } from "@/lib/entrega";
+import { POLITICAS_VISIBLES } from "@/lib/politicasConfig";
+import { TEXTO_IMPUESTOS, TEXTO_MEDIOS_PAGO } from "@/lib/config";
 import { formatCLP } from "@/lib/format";
 import type { ItemCarrito } from "@/app/components/carrito/CarritoContext";
 
@@ -266,8 +268,11 @@ export default function DatosClienteForm({
             <dd>{formatCLP(r.total)}</dd>
           </div>
         </dl>
+        {TEXTO_IMPUESTOS && <p className="mt-2 text-xs text-[var(--color-ink-soft)]">{TEXTO_IMPUESTOS}</p>}
+        <p className="mt-3 border-t border-[var(--color-border)] pt-3 text-xs text-[var(--color-ink-soft)]">{TEXTO_MEDIOS_PAGO}</p>
       </div>
 
+      {POLITICAS_VISIBLES && (
       <p className="text-center text-xs text-[var(--color-ink-soft)]">
         Antes de enviar, revisa nuestros{" "}
         <a href="/politicas" target="_blank" rel="noopener" className="underline underline-offset-4 hover:text-[var(--color-forest)]">
@@ -275,6 +280,7 @@ export default function DatosClienteForm({
         </a>
         .
       </p>
+      )}
 
       {!puedeContinuar && (
         <p className="text-center text-xs text-[var(--color-ink-soft)]" aria-live="polite">

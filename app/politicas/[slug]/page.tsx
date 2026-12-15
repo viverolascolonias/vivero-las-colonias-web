@@ -3,11 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/app/components/ui/Container";
 import Breadcrumbs from "@/app/components/ui/Breadcrumbs";
-import { POLITICAS, POLITICAS_APROBADAS, politicaPorSlug } from "@/lib/politicas";
+import { env } from "cloudflare:workers";
+import { POLITICAS, POLITICAS_APROBADAS, POLITICAS_VISIBLES, politicaPorSlug } from "@/lib/politicas";
 import FranjaBorrador from "@/app/politicas/FranjaBorrador";
 
-export function generateStaticParams() {
-  return POLITICAS.map((p) => ({ slug: p.slug }));
+// Doble resguardo: además del interruptor de compilación (POLITICAS_VISIBLES),
+// en un Worker con ENTORNO=produccion las políticas no aprobadas responden 404.
+export const dynamic = "force-dynamic";
+function ocultas(): boolean {
+  if (POLITICAS_APROBADAS) return false;
+  if (!POLITICAS_VISIBLES) return true;
+  return (env as unknown as { ENTORNO?: string }).ENTORNO === "produccion";
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -23,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function PoliticaPage({ params }: { params: Promise<{ slug: string }> }) {
   const p = politicaPorSlug((await params).slug);
-  if (!p) notFound();
+  if (!p || ocultas()) notFound();
   return (
     <div className="py-16 md:py-20">
       <Container>

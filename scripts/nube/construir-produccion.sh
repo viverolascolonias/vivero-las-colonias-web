@@ -27,5 +27,5 @@ git checkout --quiet --force "$APROBADO"
 npm ci --no-audit --no-fund
 node scripts/nube/manifiesto-imagenes.mjs
 CATALOGO_URL="https://vivero-erp.viverolascolonias.workers.dev" node scripts/nube/generar-fotos.mjs .cloudflare/fotos
-npm run build:vinext
+VLC_ENTORNO_COMPILACION=produccion npm run build:vinext
 KV_PRODUCCION="423e96f412e64eea9f83c6975b884e1e" node scripts/nube/publicar-pruebas.mjs --produccion --estaticos --solo-preparar

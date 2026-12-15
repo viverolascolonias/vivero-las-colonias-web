@@ -12,7 +12,8 @@ import recepcion from "@/contenido/politicas/guia-recepcion-plantas.md?raw";
 import cuidados from "@/contenido/politicas/guia-cuidados-post-recepcion.md?raw";
 import faq from "@/contenido/politicas/preguntas-frecuentes.md?raw";
 
-export const POLITICAS_APROBADAS = false;
+import { POLITICAS_APROBADAS, POLITICAS_VISIBLES, COMPILACION_PRODUCCION } from "@/lib/politicasConfig";
+export { POLITICAS_APROBADAS, POLITICAS_VISIBLES, COMPILACION_PRODUCCION };
 
 export type Politica = Documento & { slug: string; descripcion: string; grupo: "Condiciones" | "Guías y ayuda" };
 
