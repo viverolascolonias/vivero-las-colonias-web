@@ -191,9 +191,20 @@ async function pagina(req, env, ctx, ruta) {
 }
 
 // Producción: igual que en Vercel, HSTS de 2 años en toda respuesta HTTPS.
-function seguridadProduccion(r) {
+// Cabeceras de seguridad para TODA respuesta del Worker (15-12-2026). HSTS
+// solo en producción (como Vercel). Sin Content-Security-Policy completa (vinext
+// inyecta scripts en línea); se limita a frame-ancestors (anti-clickjacking).
+const CABECERAS_SEGURIDAD = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Content-Security-Policy": "frame-ancestors 'self'",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+};
+function seguridad(r, produccion) {
   const res = new Response(r.body, r);
-  res.headers.set("Strict-Transport-Security", "max-age=63072000");
+  for (const [k, v] of Object.entries(CABECERAS_SEGURIDAD)) if (!res.headers.has(k)) res.headers.set(k, v);
+  if (produccion) res.headers.set("Strict-Transport-Security", "max-age=63072000");
   return res;
 }
 
@@ -201,8 +212,8 @@ function seguridadProduccion(r) {
 // en *.workers.dev (antes del cambio de dominio) no debe competir en Google
 // con la web oficial.
 function noIndexar(r, env, url) {
-  if (env.ENTORNO === "produccion" && !url.hostname.endsWith(".workers.dev")) return seguridadProduccion(r);
-  if (env.ENTORNO === "produccion") r = seguridadProduccion(r);
+  if (env.ENTORNO === "produccion" && !url.hostname.endsWith(".workers.dev")) return seguridad(r, true);
+  r = seguridad(r, env.ENTORNO === "produccion");
   const res = new Response(r.body, r);
   res.headers.set("X-Robots-Tag", NO_INDEXAR);
   if (!/^text\/html/.test(res.headers.get("content-type") ?? "")) return res;

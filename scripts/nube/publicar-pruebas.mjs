@@ -114,6 +114,7 @@ if (ESTATICOS) {
     [
       "/*",
       "  X-Content-Type-Options: nosniff",
+      "  Referrer-Policy: strict-origin-when-cross-origin",
       ...(PRODUCCION ? ["  Strict-Transport-Security: max-age=63072000"] : ["  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex"]),
       "/_next/static/*",
       "  Cache-Control: public, max-age=31536000, immutable",
