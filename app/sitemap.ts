@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getProductos } from "@/lib/productos";
 import { GUIAS } from "@/lib/guias";
+import { POLITICAS, POLITICAS_APROBADAS } from "@/lib/politicas";
 import { SITE_URL } from "@/lib/seo";
 
 // Se regenera en cada build/request (force-dynamic más abajo), pero el
@@ -58,5 +59,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...estaticas, ...productos, ...guias];
+  // Políticas: solo cuando la dueña las apruebe (hoy son borradores con noindex).
+  const politicas: MetadataRoute.Sitemap = POLITICAS_APROBADAS
+    ? [`${SITE_URL}/politicas`, ...POLITICAS.map((p) => `${SITE_URL}/politicas/${p.slug}`)].map((url) => ({
+        url,
+        lastModified: new Date("2026-12-15"),
+        changeFrequency: "yearly" as const,
+        priority: 0.3,
+      }))
+    : [];
+  return [...estaticas, ...productos, ...guias, ...politicas];
 }

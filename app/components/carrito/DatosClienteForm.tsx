@@ -251,6 +251,14 @@ export default function DatosClienteForm({
         </dl>
       </div>
 
+      <p className="text-center text-xs text-[var(--color-ink-soft)]">
+        Antes de enviar, revisa nuestros{" "}
+        <a href="/politicas" target="_blank" rel="noopener" className="underline underline-offset-4 hover:text-[var(--color-forest)]">
+          Términos, envíos y garantías
+        </a>
+        .
+      </p>
+
       <Button type="submit" disabled={!puedeContinuar} className="w-full disabled:opacity-50">
         Continuar
       </Button>

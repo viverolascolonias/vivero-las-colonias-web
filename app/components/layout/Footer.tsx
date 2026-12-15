@@ -75,10 +75,17 @@ export default function Footer() {
       </Container>
 
       <div className="border-t border-[var(--color-border)] py-6">
-        <Container>
+        <Container className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <p className="text-xs text-[var(--color-ink-soft)]">
             © {new Date().getFullYear()} Vivero Las Colonias. Todos los derechos reservados.
           </p>
+          <nav aria-label="Políticas" className="flex flex-wrap gap-x-5 text-xs text-[var(--color-ink-soft)]">
+            <Link href="/politicas/terminos-y-condiciones" className="inline-flex min-h-[44px] items-center hover:text-[var(--color-forest)]">Términos y condiciones</Link>
+            <Link href="/politicas/envios-embalaje-entregas" className="inline-flex min-h-[44px] items-center hover:text-[var(--color-forest)]">Envíos y embalaje</Link>
+            <Link href="/politicas/garantias-cambios-devoluciones" className="inline-flex min-h-[44px] items-center hover:text-[var(--color-forest)]">Garantías y devoluciones</Link>
+            <Link href="/politicas/privacidad" className="inline-flex min-h-[44px] items-center hover:text-[var(--color-forest)]">Privacidad</Link>
+            <Link href="/politicas/preguntas-frecuentes" className="inline-flex min-h-[44px] items-center hover:text-[var(--color-forest)]">Preguntas frecuentes</Link>
+          </nav>
         </Container>
       </div>
     </footer>
