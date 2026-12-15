@@ -10,5 +10,6 @@ export function catalogoCarrito(): CatalogoCarrito {
     preciosVigentes: Object.fromEntries(productos.map((p) => [p.id, p.precio])),
     solicitables: productos.filter((p) => p.disponible).map((p) => p.id),
     preciosMayoristas: catalogoActual().preciosMayoristas,
+    embalaje: catalogoActual().embalaje,
   };
 }

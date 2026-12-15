@@ -10,7 +10,7 @@ import {
   type DatosClienteWeb,
   type TipoEntregaWeb,
 } from "@/lib/pedidoWeb";
-import { NOTA_TIPO_ENTREGA } from "@/lib/entrega";
+import { embalajeVigente, notaTipoEntrega } from "@/lib/entrega";
 import { formatCLP } from "@/lib/format";
 import type { ItemCarrito } from "@/app/components/carrito/CarritoContext";
 
@@ -230,12 +230,12 @@ export default function DatosClienteForm({
       )}
 
       <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-cream-100)] p-4 text-sm text-[var(--color-ink)]">
-        <p className="text-[var(--color-ink-soft)]">{NOTA_TIPO_ENTREGA[datos.tipoEntrega]}</p>
+        <p className="text-[var(--color-ink-soft)]">{notaTipoEntrega(datos.tipoEntrega)}</p>
         <dl className="mt-3 space-y-1">
           <div className="flex justify-between"><dt>Plantas</dt><dd>{r.plantas}</dd></div>
           <div className="flex justify-between"><dt>Subtotal de productos</dt><dd>{formatCLP(r.subtotal)}</dd></div>
           <div className="flex justify-between">
-            <dt>Embalaje{datos.tipoEntrega === "transporte" ? ` (${r.grupos} × ${formatCLP(5000)})` : ""}</dt>
+            <dt>Embalaje{r.grupos ? ` (${r.grupos} × ${formatCLP(embalajeVigente().precioPorGrupo)})` : ""}</dt>
             <dd>{formatCLP(r.embalaje)}</dd>
           </div>
           {datos.tipoEntrega !== "retiro" && (

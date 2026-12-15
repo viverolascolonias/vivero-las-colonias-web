@@ -2,7 +2,7 @@ import { formatCLP } from "@/lib/format";
 import { promocionActual, resolverPrecioUnitario, totalArbustivas } from "@/lib/precios";
 import type { ItemCarrito } from "@/app/components/carrito/CarritoContext";
 
-import { LABEL_TIPO_ENTREGA, NOTA_TIPO_ENTREGA, costoEmbalaje, gruposEmbalaje, type TipoEntregaWeb } from "@/lib/entrega";
+import { LABEL_TIPO_ENTREGA, cobraEmbalaje, costoEmbalaje, gruposEmbalaje, notaTipoEntrega, type TipoEntregaWeb } from "@/lib/entrega";
 
 export { LABEL_TIPO_ENTREGA, type TipoEntregaWeb };
 
@@ -94,7 +94,8 @@ export function resumenPedido(items: ItemCarrito[], tipo: TipoEntregaWeb) {
   const subtotal = items.reduce((s, i) => s + (resolverPrecioUnitario(i, i.cantidad, arbustivas).precio ?? 0) * i.cantidad, 0);
   const embalaje = costoEmbalaje(tipo, plantas);
   const preciosPorConfirmar = items.some((i) => resolverPrecioUnitario(i, i.cantidad, arbustivas).precio == null);
-  return { arbustivas, plantas, subtotal, embalaje, total: subtotal + embalaje, grupos: gruposEmbalaje(plantas), preciosPorConfirmar };
+  const grupos = cobraEmbalaje(tipo) ? gruposEmbalaje(plantas) : 0;
+  return { arbustivas, plantas, subtotal, embalaje, total: subtotal + embalaje, grupos, preciosPorConfirmar };
 }
 
 /** Arma el texto del pedido para enviar por WhatsApp — el cliente nunca
@@ -145,12 +146,12 @@ export function construirMensajeWhatsApp(
     ``,
     `Cantidad total de plantas: ${r.plantas}`,
     `Subtotal de productos: ${formatCLP(r.subtotal)}`,
-    `Embalaje: ${formatCLP(r.embalaje)}`,
+    `Embalaje: ${formatCLP(r.embalaje)}${r.grupos ? ` (${r.grupos} grupo${r.grupos === 1 ? "" : "s"})` : ""}`,
     transporte,
     `*Total a pagar: ${formatCLP(r.total)}*${transporte ? " (transporte aparte)" : ""}`,
     notaTramos(items, r.arbustivas),
     ``,
-    `ℹ️ ${NOTA_TIPO_ENTREGA[datos.tipoEntrega]}${datos.tipoEntrega === "transporte" ? ` Este pedido: ${r.grupos} grupo${r.grupos === 1 ? "" : "s"} de embalaje.` : ""}`,
+    `ℹ️ ${notaTipoEntrega(datos.tipoEntrega)}`,
     catalogoDesactualizado ? `⚠️ Precios y disponibilidad en actualización: el vivero los confirmará antes de cualquier pago.` : null,
     `⚠️ Pedido preliminar${r.preciosPorConfirmar ? ", con precios por confirmar" : ""}: el vivero confirmará la disponibilidad y coordinará la entrega por WhatsApp. Este mensaje no constituye una compra confirmada.`,
   ]

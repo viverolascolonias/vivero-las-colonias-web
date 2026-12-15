@@ -8,6 +8,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { LIMITAR_POR_STOCK } from "@/lib/config";
 import { establecerPreciosMayoristas, resolverPrecioUnitario, totalArbustivas, type PreciosMayoristas } from "@/lib/precios";
+import { establecerEmbalaje, type ConfigEmbalaje } from "@/lib/entrega";
 
 /** Datos vigentes del catálogo que el servidor entrega al carrito (antes se
  * leían del JSON incluido; ahora el catálogo viene del ERP y puede cambiar
@@ -20,6 +21,8 @@ export type CatalogoCarrito = {
   preciosVigentes: Record<string, number | null>;
   solicitables: string[];
   preciosMayoristas: PreciosMayoristas;
+  /** Tarifa de embalaje del ERP (ausente en versiones antiguas → por defecto). */
+  embalaje?: ConfigEmbalaje;
   /** Solo en /api/carrito: false = la web no está al día con el ERP. */
   frescura?: { alDia: boolean; revisado: string | null };
 };
@@ -75,6 +78,7 @@ export function CarritoProvider({ children, catalogo }: { children: React.ReactN
   // El catálogo del servidor puede refrescarse con revalidar() sin recargar la página.
   const [vigente, setVigente] = useState<CatalogoCarrito>(catalogo);
   establecerPreciosMayoristas(vigente.preciosMayoristas);
+  establecerEmbalaje(vigente.embalaje);
   const PRECIO_VIGENTE = useMemo(() => new Map(Object.entries(vigente.preciosVigentes)), [vigente.preciosVigentes]);
   const SOLICITABLES = useMemo(() => new Set(vigente.solicitables), [vigente.solicitables]);
   const [items, setItems] = useState<ItemCarrito[]>([]);
@@ -158,6 +162,7 @@ export function CarritoProvider({ children, catalogo }: { children: React.ReactN
     const hayArbustivaBaja = ajustados.some((i) => i.subcategoria === "Arbustiva baja");
     if (hayArbustivaBaja && JSON.stringify(m0) !== JSON.stringify(m1)) cambios.push({ tipo: "mayoristas" });
     establecerPreciosMayoristas(nuevo.preciosMayoristas);
+    establecerEmbalaje(nuevo.embalaje);
     setVigente(nuevo);
     if (cambios.length) setItems(ajustados);
     validado.current = Date.now();
