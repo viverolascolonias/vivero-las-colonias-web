@@ -6,7 +6,9 @@ import { comunaOficial, comunasDeRegion, REGIONES, regionPorComuna } from "@/lib
 import {
   guardarDatosCliente,
   LABEL_TIPO_ENTREGA,
+  correoValido,
   resumenPedido,
+  telefonoChilenoValido,
   type DatosClienteWeb,
   type TipoEntregaWeb,
 } from "@/lib/pedidoWeb";
@@ -58,13 +60,20 @@ export default function DatosClienteForm({
     setDatos((prev) => ({ ...prev, region, comuna: regionPorComuna(prev.comuna) === region ? prev.comuna : "" }));
   }
 
-  const puedeContinuar =
-    datos.nombre.trim() !== "" &&
-    datos.telefono.trim() !== "" &&
-    datos.region !== "" &&
-    datos.comuna.trim() !== "" &&
-    (datos.tipoEntrega !== "despacho" || datos.direccion?.trim()) &&
-    (datos.tipoEntrega !== "transporte" || datos.sucursal?.trim());
+  const telefonoOk = telefonoChilenoValido(datos.telefono);
+  const correoOk = correoValido(datos.email);
+  const faltan = [
+    !datos.nombre.trim() && "nombre",
+    !telefonoOk && "teléfono válido",
+    !correoOk && "correo válido",
+    !datos.region && "región",
+    !datos.comuna.trim() && "comuna",
+    datos.tipoEntrega === "despacho" && !datos.direccion?.trim() && "dirección de entrega",
+    datos.tipoEntrega === "transporte" && !datos.sucursal?.trim() && "sucursal de Bluexpress",
+  ].filter(Boolean) as string[];
+  const puedeContinuar = faltan.length === 0;
+  const [tocado, setTocado] = useState<Record<string, boolean>>({});
+  const marcar = (campo: string) => () => setTocado((t) => ({ ...t, [campo]: true }));
   const r = resumenPedido(items, datos.tipoEntrega);
 
   function handleSubmit(e: React.FormEvent) {
@@ -108,9 +117,15 @@ export default function DatosClienteForm({
             enterKeyHint="next"
             value={datos.telefono}
             onChange={(e) => setDatos({ ...datos, telefono: e.target.value })}
+            onBlur={marcar("telefono")}
+            aria-invalid={tocado.telefono && !telefonoOk}
+            aria-describedby={tocado.telefono && !telefonoOk ? "telefono-error" : undefined}
             className={CAMPO}
             placeholder="+56 9 1234 5678"
           />
+          {tocado.telefono && !telefonoOk && (
+            <p id="telefono-error" className="mt-1 text-xs text-[#9a3b2e]">Ingresa un teléfono chileno de 9 dígitos, por ejemplo +56 9 1234 5678.</p>
+          )}
         </div>
         <div>
           <label className={LABEL} htmlFor="email">
@@ -127,6 +142,8 @@ export default function DatosClienteForm({
             enterKeyHint="next"
             value={datos.email}
             onChange={(e) => setDatos({ ...datos, email: e.target.value })}
+            onBlur={marcar("email")}
+            aria-invalid={tocado.email && !correoOk}
             className={CAMPO}
           />
         </div>
@@ -259,6 +276,11 @@ export default function DatosClienteForm({
         .
       </p>
 
+      {!puedeContinuar && (
+        <p className="text-center text-xs text-[var(--color-ink-soft)]" aria-live="polite">
+          Para continuar, completa: {faltan.join(", ")}.
+        </p>
+      )}
       <Button type="submit" disabled={!puedeContinuar} className="w-full disabled:opacity-50">
         Continuar
       </Button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Container from "@/app/components/ui/Container";
 import { Button, LinkButton } from "@/app/components/ui/Button";
 import { useCarrito, type CambioCarrito } from "@/app/components/carrito/CarritoContext";
@@ -47,7 +47,23 @@ export default function CarritoPage() {
     setDatosGuardados(leerDatosClienteGuardados());
   }, []);
 
+  // Evita pedidos duplicados por doble toque: un solo envío a la vez.
+  const enviando = useRef(false);
+
   async function enviarPedido(datos: DatosClienteWeb) {
+    if (enviando.current) return;
+    enviando.current = true;
+    let enviado = false;
+    try {
+      enviado = await enviarPedidoUnaVez(datos);
+    } finally {
+      // Si se envió, queda bloqueado (la pantalla pasa a «confirmado»); si no
+      // (cambios de precio o error), se puede volver a intentar.
+      if (!enviado) enviando.current = false;
+    }
+  }
+
+  async function enviarPedidoUnaVez(datos: DatosClienteWeb): Promise<boolean> {
     let esperado = false;
     if (Date.now() - ultimaValidacion() > 2 * 60_000) {
       // Pasó tiempo desde la última revisión: se vuelve a validar.
@@ -56,7 +72,7 @@ export default function CarritoPage() {
       if (c && c.length) {
         setCambios(c);
         setPaso("carrito");
-        return;
+        return false;
       }
     }
     const ref = generarReferenciaPedido();
@@ -80,6 +96,7 @@ export default function CarritoPage() {
     setReferencia(ref);
     setPaso("confirmado");
     vaciar();
+    return true;
   }
 
   // Protección de ventas: si la web no pudo confirmar sus datos con el ERP, el

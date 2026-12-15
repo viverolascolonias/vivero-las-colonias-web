@@ -133,7 +133,7 @@ export function construirMensajeWhatsApp(
     ``,
     `*Datos del cliente*`,
     `Nombre: ${datos.nombre}`,
-    `Teléfono: ${datos.telefono}`,
+    `Teléfono: ${formatoTelefono(datos.telefono)}`,
     datos.email ? `Email: ${datos.email}` : null,
     `Región: ${datos.region}`,
     `Comuna: ${datos.comuna}`,
@@ -158,3 +158,24 @@ export function construirMensajeWhatsApp(
     .filter((linea) => linea !== null)
     .join("\n");
 }
+
+/** Teléfono chileno: 9 dígitos (celular 9XXXXXXXX o fijo con código de área),
+ * con o sin +56, espacios o guiones. */
+export function telefonoChilenoValido(t: string): boolean {
+  let d = t.replace(/\D/g, "");
+  if (d.startsWith("56") && d.length === 11) d = d.slice(2);
+  return /^[2-9]\d{8}$/.test(d);
+}
+
+/** Formato uniforme para el mensaje: +56 9 1234 5678. */
+export function formatoTelefono(t: string): string {
+  let d = t.replace(/\D/g, "");
+  if (d.startsWith("56") && d.length === 11) d = d.slice(2);
+  if (!/^\d{9}$/.test(d)) return t.trim();
+  return d.startsWith("9") ? `+56 9 ${d.slice(1, 5)} ${d.slice(5)}` : `+56 ${d.slice(0, 1)} ${d.slice(1, 5)} ${d.slice(5)}`;
+}
+
+export function correoValido(c: string | undefined): boolean {
+  return !c || !c.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.trim());
+}
+

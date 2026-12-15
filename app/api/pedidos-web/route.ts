@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { cargarCatalogo, frescuraCatalogo } from "@/lib/catalogo";
 import { getProductos } from "@/lib/productos";
 import { resolverPrecioUnitario, totalArbustivas } from "@/lib/precios";
+import { telefonoChilenoValido } from "@/lib/pedidoWeb";
 import { costoEmbalaje, type TipoEntregaWeb } from "@/lib/entrega";
 
 // Copia del pedido del carrito para la bandeja «Pedidos web (por revisar)» del
@@ -25,6 +26,10 @@ export async function POST(req: Request) {
     return NO(400, "JSON inválido");
   }
   if (!Array.isArray(p.items) || p.items.length === 0 || p.items.length > 60) return NO(422, "líneas inválidas");
+  const cli = p.cliente as { telefono?: unknown; nombre?: unknown } | undefined;
+  if (!cli || typeof cli.nombre !== "string" || !cli.nombre.trim() || typeof cli.telefono !== "string" || !telefonoChilenoValido(cli.telefono)) {
+    return NO(422, "datos del cliente inválidos");
+  }
 
   // Precios y disponibilidad los decide el catálogo vigente, no el navegador.
   await cargarCatalogo();
