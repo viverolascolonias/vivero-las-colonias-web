@@ -99,6 +99,19 @@ contraseñas ni credenciales. Separar lo verificado, lo ejecutado y lo propuesto
   Textos de la etiqueta de oferta y de la nota del pedido salen del ERP
   (titulo/nombre), no del código.
 
+## Fase 3 (15-12-2026) — ver docs/FASE3-WEB.md
+
+- Embalaje: `embalaje` opcional del catálogo público ({precioPorGrupo, plantasPorGrupo,
+  modalidadesConCobro}); por defecto 5000/5 solo "transporte" (lib/entrega.ts).
+- Políticas: contenido/politicas/*.md → /politicas. `POLITICAS_APROBADAS` (lib/politicasConfig.ts).
+  Compilación de producción: VLC_ENTORNO_COMPILACION=produccion (construir-produccion.sh,
+  `define` en vite.config.ts) → sin enlaces y 404 mientras no estén aprobadas.
+  NUNCA importar lib/politicas.ts desde componentes cliente (llevaría los .md al navegador).
+- Interruptores únicos: CORREO_DOMINIO_ACTIVO (lib/seo.ts), TEXTO_IMPUESTOS y
+  TEXTO_MEDIOS_PAGO (lib/config.ts).
+- Pruebas: scripts/pruebas-fase3/ (ERP simulado :8791, flujo.mjs, rastreo.mjs,
+  datos-estructurados.mjs, aviso-desactualizado.mjs).
+
 ## Google Merchant Center (14-12-2026)
 
 - `/feed/google.xml` (lib/feedGoogle.ts + app/feed/google.xml/route.ts), desde el
