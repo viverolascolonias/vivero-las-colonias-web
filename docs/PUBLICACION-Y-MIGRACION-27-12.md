@@ -28,7 +28,7 @@ el candidato nuevo se vuelve a probar en pruebas antes del 27-12.
 ## 2. Lista previa (27-12, 20:00–22:45)
 
 Claude (sin intervención, informa «LISTO / NO LISTO» a las 21:00):
-- [ ] Pruebas en vivo en ERP y web de PRUEBAS con los candidatos: compra, carrito, embalaje, WhatsApp, cancelación/reservas, respaldos (todas verdes).
+- [ ] Web de PRUEBAS con los candidatos: flujo de compra completo (`scripts/pruebas-en-vivo/flujo-vivo.mjs`, 37/37). Las pruebas internas del ERP (cancelación, reservas, respaldos, importador) ya quedaron verdes el 16-12 con los mismos candidatos y no se repiten (requerirían un nuevo acceso temporal).
 - [ ] `vivero-web.workers.dev` (producción actual): 86/86 URLs del sitemap oficial 200/301; sincronización al día.
 - [ ] Promoción Navidad terminada en las 4 plataformas (ver §7).
 - [ ] Workers sin errores; consumo D1/KV/Workers bajo los límites gratuitos.
