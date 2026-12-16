@@ -1,0 +1,18 @@
+; Copia de los registros DNS de viverolascolonias.cl mientras el DNS está en Vercel
+; (ns1/ns2.vercel-dns.com). Consulta pública DNS-over-HTTPS del 14-12-2026
+; (la sesión de Claude no puede listar la zona de Vercel; la zona original
+; queda intacta en Vercel al menos 30 días después de la migración y las
+; capturas del Momento 1 complementan esta copia). Solo para recuperación.
+;
+; NS (en NIC Chile)  ns1.vercel-dns.com, ns2.vercel-dns.com   TTL 21600
+viverolascolonias.cl.      1800  IN  A     216.198.79.65
+viverolascolonias.cl.      1800  IN  A     64.29.17.1
+www.viverolascolonias.cl.  1800  IN  A     64.29.17.65
+www.viverolascolonias.cl.  1800  IN  A     216.198.79.1
+*.viverolascolonias.cl.    1800  IN  A     (IPs de Vercel; mismo destino que el apex)
+viverolascolonias.cl.        60  IN  TXT   "google-site-verification=Ial7xbd1IZJ2XnOtwg6iBX_ePuT8BIEgKx6UwF8CFHQ"
+viverolascolonias.cl.        60  IN  CAA   0 issue "letsencrypt.org"
+viverolascolonias.cl.        60  IN  CAA   0 issue "pki.goog"
+viverolascolonias.cl.        60  IN  CAA   0 issue "sectigo.com"
+; No existen: AAAA, MX, SPF, DKIM, DMARC, SRV, DNSSEC (DS).
+; Alternativa válida de Vercel para volver a apuntar: A @ 76.76.21.21 y CNAME www cname.vercel-dns.com (Solo DNS).

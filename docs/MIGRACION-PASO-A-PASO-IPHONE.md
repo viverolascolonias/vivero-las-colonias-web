@@ -6,6 +6,8 @@ Estado: LISTA, NO AUTORIZADA (14-12-2026). Nada de esto se ha ejecutado.
 > Las sesiones de Claude no tienen acceso al panel de Cloudflare: los ajustes de
 > la zona (borrar A/CNAME de Vercel, conservar TXT y CAA) y Email Routing los
 > hace la dueña (§4 de ese documento). Esta guía queda como detalle.
+> ORDEN CORREGIDO: Cloudflare exige zona ACTIVA para agregar dominios a un Worker;
+> los dominios se agregan DESPUÉS del cambio en NIC Chile (Momento 3), no antes.
 Fecha PROVISIONAL propuesta por la dueña: **domingo 27-12-2026, 23:00 (Chile,
 UTC−3)** = lunes 28-12-2026 02:00 UTC.
 
