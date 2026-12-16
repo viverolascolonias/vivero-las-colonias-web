@@ -110,22 +110,29 @@ if (cap("mensaje-whatsapp")) {
   await p2.screenshot({ path: cap("mensaje-whatsapp"), fullPage: true }); await p2.close();
 }
 
-// 3) Promoción (6 arbustivas)
-await vaciar();
-await agregar("sevillana-arbustiva-baja", 6);
-await page.goto(`${BASE}/carrito`, { waitUntil: "networkidle" });
-const promoVig = Date.now() < Date.parse("2026-12-21T03:00:00Z");
-ok(`promoción: 6 arbustivas ${promoVig ? "a $5.200 c/u ($31.200)" : "a precio habitual (vencida)"}`, (await page.locator(`text=${promoVig ? "$31.200" : "$42.000"}`).count()) > 0);
+// 3) Promoción: mínimo y precio leídos del ERP de pruebas (no fijos en la prueba)
 {
-  const restar = page.getByRole("button", { name: /^Restar una unidad de/ }).first();
-  if (!(await restar.waitFor({ timeout: 10000 }).then(() => true).catch(() => false))) {
-    reintentos.push("carrito promo: sin botón Restar, se recarga");
-    await page.reload({ waitUntil: "networkidle" });
+  const pr = erp.promocion ?? {}; const min = pr.cantidadMinima ?? 6; const pp = pr.precio ?? 5200;
+  const promoVig = Date.now() < Date.parse("2026-12-21T03:00:00Z");
+  await vaciar();
+  await agregar("sevillana-arbustiva-baja", min);
+  await page.goto(`${BASE}/carrito`, { waitUntil: "networkidle" });
+  ok(`promoción: ${min} arbustivas ${promoVig ? `a ${fmt(pp)} c/u (${fmt(min * pp)})` : "a precio habitual (vencida)"}`, (await page.locator(`text=${promoVig ? fmt(min * pp) : fmt(min * 7000)}`).count()) > 0);
+  await aDatos(); await llenar("retiro"); await enviar();
+  const mp = (await mensajes()).at(-1) ?? "";
+  ok(`promoción: mensaje WhatsApp «${min} x ${fmt(pp)}» y «desde ${min} unidades»`, mp.includes(`${min} x ${fmt(pp)}`) && mp.includes(`desde ${min} unidades`), (mp.match(/[^\n]*aplicada[^\n]*/) ?? [""])[0].slice(0, 160));
+  if (cap("mensaje-whatsapp-promo")) {
+    const p2 = await ctx.newPage(); const txt = mp.replace(/^.*?text=/, "");
+    await p2.setContent(`<meta name=viewport content="width=device-width"><body style="font:15px -apple-system,sans-serif;background:#e5ddd5;margin:0;padding:16px"><p style="font-size:12px;color:#555">Mensaje que se abriría en WhatsApp (interceptado, no enviado)</p><div style="background:#dcf8c6;border-radius:10px;padding:12px;white-space:pre-wrap">${txt.replace(/</g, "&lt;")}</div></body>`);
+    await p2.screenshot({ path: cap("mensaje-whatsapp-promo"), fullPage: true }); await p2.close();
   }
-  await restar.click();
+  await vaciar();
+  await agregar("sevillana-arbustiva-baja", min - 1);
+  await page.goto(`${BASE}/carrito`, { waitUntil: "networkidle" });
+  ok(`promoción: con ${min - 1} arbustivas precio habitual $7.000 c/u (${fmt((min - 1) * 7000)})`, (await page.locator(`text=${fmt((min - 1) * 7000)}`).count()) > 0);
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+  ok("promoción: franja de la web con el texto del ERP", (await page.locator("body").innerText()).includes(pr.textoPrincipal ?? "§"), pr.textoPrincipal);
 }
-await page.waitForTimeout(400);
-ok("promoción: con 5 arbustivas vuelve a $7.000 c/u ($35.000)", (await page.locator("text=$35.000").count()) > 0);
 
 // 4) Embalaje Bluexpress 1,5,6,10,11,17 y despacho $0
 for (const n of [1, 5, 6, 10, 11, 17]) {

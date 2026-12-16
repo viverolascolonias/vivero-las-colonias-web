@@ -43,8 +43,9 @@ export function embalajeVigente(): ConfigEmbalaje {
 export function normalizarEmbalaje(x: unknown): ConfigEmbalaje | null {
   if (!x || typeof x !== "object" || Array.isArray(x)) return null;
   const o = x as Record<string, unknown>;
-  const entero = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n > 0;
-  if (!entero(o.precioPorGrupo) || !entero(o.plantasPorGrupo)) return null;
+  // Igual que el ERP (lib/embalajeReglas.ts): precio $0 permitido (embalaje sin cobro), plantas ≥ 1.
+  const entero = (n: unknown, min: number) => typeof n === "number" && Number.isInteger(n) && n >= min;
+  if (!entero(o.precioPorGrupo, 0) || !entero(o.plantasPorGrupo, 1)) return null;
   if ((o.plantasPorGrupo as number) > 1000 || (o.precioPorGrupo as number) > 10_000_000) return null;
   if (!Array.isArray(o.modalidadesConCobro) || !o.modalidadesConCobro.every((m) => TIPOS_ENTREGA.includes(m as TipoEntregaWeb))) return null;
   return {
