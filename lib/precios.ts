@@ -26,6 +26,8 @@ const TRAMOS_MAYORISTAS_ARBUSTIVA_BAJA = [
 //   Con 50+ o 100+ arbustivas se sigue usando el tramo mayorista,
 //   que es más bajo. Por debajo de 6 se cobra el precio habitual del ERP.
 export const PROMO_NAVIDAD = {
+  // Cierre definitivo de la campaña del 20-12-2026 en la web estática.
+  activa: false,
   nombre: "Promoción Navidad",
   precio: 5200,
   cantidadMinima: 6,
@@ -34,7 +36,7 @@ export const PROMO_NAVIDAD = {
 } as const;
 
 export function promoNavidadVigente(ahora: number = Date.now()): boolean {
-  return ahora < PROMO_NAVIDAD.hasta;
+  return PROMO_NAVIDAD.activa && ahora < PROMO_NAVIDAD.hasta;
 }
 
 /** Datos de la promoción para mostrar (precio tachado, carrito y WhatsApp).
