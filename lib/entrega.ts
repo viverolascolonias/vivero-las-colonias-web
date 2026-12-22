@@ -1,15 +1,15 @@
-// Modalidades de entrega y embalaje (reglas PERMANENTES del vivero, 02-12-2026).
+// Modalidades de entrega y embalaje (regla de 5 plantas confirmada por la dueña, 14-12-2026).
 // Mismo archivo en la web oficial (main) y en la web de Cloudflare.
 //
 //  - Retiro presencial en vivero: sin embalaje ni transporte.
-//  - Envío por Bluexpress: embalaje de $5.000 por cada grupo de hasta 6 plantas
+//  - Envío por Bluexpress: embalaje de $5.000 por cada grupo de hasta 5 plantas
 //    (sobre el TOTAL de plantas del pedido, redondeando hacia arriba). El
 //    transporte NO está incluido: lo paga el cliente a Bluexpress.
 //  - Despacho particular a domicilio: transporte a cotizar según la comuna. No
 //    lleva el embalaje de Bluexpress.
 
 export const EMBALAJE_BLUEXPRESS_POR_GRUPO = 5000;
-export const PLANTAS_POR_EMBALAJE = 6;
+export const PLANTAS_POR_EMBALAJE = 5;
 
 export type TipoEntregaWeb = "retiro" | "transporte" | "despacho";
 
@@ -30,7 +30,7 @@ function formatoPesos(n: number): string {
   return "$" + Math.round(n).toLocaleString("es-CL").replace(/,/g, ".");
 }
 
-/** Grupos de embalaje: 1–6 plantas = 1, 7–12 = 2, 13–18 = 3… */
+/** Grupos de embalaje: 1–5 plantas = 1, 6–10 = 2, 11–15 = 3… */
 export function gruposEmbalaje(totalPlantas: number): number {
   return totalPlantas > 0 ? Math.ceil(totalPlantas / PLANTAS_POR_EMBALAJE) : 0;
 }
